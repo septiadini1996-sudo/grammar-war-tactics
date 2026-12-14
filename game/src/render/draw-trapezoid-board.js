@@ -24,6 +24,7 @@ export function drawBoard(ctx, state) {
   }
   drawFarShore(ctx);
   drawBoardBase(ctx);
+  drawBoardCoordinates(ctx);
   const subject = state.units.find((u) => u.id === state.subjectId);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const p = iso(x, y);
@@ -93,6 +94,20 @@ function drawBoardBase(ctx) {
     const left = boardPoint(0, row);
     const right = boardPoint(COLS, row);
     ctx.beginPath(); ctx.moveTo(left.x, left.y); ctx.lineTo(right.x, right.y); ctx.stroke();
+  }
+}
+function drawBoardCoordinates(ctx) {
+  ctx.fillStyle = 'rgba(91,52,19,.72)';
+  ctx.font = '800 11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let column = 0; column < COLS; column++) {
+    const top = boardPoint(column + 0.5, 0);
+    ctx.fillText(String.fromCharCode(65 + column), top.x, BOARD.topY - 6);
+  }
+  for (let row = 0; row < ROWS; row++) {
+    const left = boardPoint(0, row + 0.5);
+    ctx.fillText(String(row + 1), left.x - 7, left.y);
   }
 }
 function drawTree(ctx, x, y) {
