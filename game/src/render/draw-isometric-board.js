@@ -7,15 +7,23 @@ const COLORS = {
 };
 export function drawBoard(ctx, state) {
   const grad = ctx.createLinearGradient(0, 0, 0, 640);
-  grad.addColorStop(0, '#cdeffd');
-  grad.addColorStop(0.45, '#eaf7d8');
-  grad.addColorStop(1, '#b7df8e');
+  grad.addColorStop(0, '#bfe9ff');
+  grad.addColorStop(0.42, '#eef8d2');
+  grad.addColorStop(1, '#9fd47c');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 640);
-  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  const sun = ctx.createRadialGradient(512, 118, 8, 512, 118, 240);
+  sun.addColorStop(0, 'rgba(255,244,170,.95)');
+  sun.addColorStop(0.35, 'rgba(255,230,140,.38)');
+  sun.addColorStop(1, 'rgba(255,230,140,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(220, 0, 584, 360);
+  ctx.fillStyle = 'rgba(255,255,255,.62)';
   for (const [x, y, r] of [[120, 70, 42], [880, 62, 52], [760, 105, 34]]) {
     ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.38, 0, 0, Math.PI * 2); ctx.fill();
   }
+  drawFarShore(ctx);
+  drawBoardBase(ctx);
   const subject = state.units.find((u) => u.id === state.subjectId);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const p = iso(x, y);
@@ -42,6 +50,39 @@ export function drawBoard(ctx, state) {
   }
   const sorted = state.units.filter((u) => u.alive).slice().sort((a, b) => a.x + a.y - (b.x + b.y));
   for (const unit of sorted) drawUnit(ctx, unit, state);
+}
+function drawFarShore(ctx) {
+  ctx.fillStyle = 'rgba(91,145,105,.42)';
+  ctx.beginPath();
+  ctx.moveTo(0, 252);
+  ctx.quadraticCurveTo(180, 178, 360, 238);
+  ctx.quadraticCurveTo(560, 292, 760, 214);
+  ctx.quadraticCurveTo(910, 164, 1024, 226);
+  ctx.lineTo(1024, 330); ctx.lineTo(0, 330); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(54,105,76,.55)';
+  for (let i = 0; i < 22; i++) {
+    const x = 24 + i * 47;
+    const y = 238 + Math.sin(i * 1.7) * 18;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 34); ctx.lineTo(x + 13, y + 8); ctx.lineTo(x - 13, y + 8);
+    ctx.closePath(); ctx.fill();
+  }
+}
+function drawBoardBase(ctx) {
+  const top = { x: 512, y: 174 }, right = { x: 856, y: 346 };
+  const bottom = { x: 596, y: 482 }, left = { x: 252, y: 310 };
+  ctx.fillStyle = 'rgba(47,83,45,.34)';
+  ctx.beginPath();
+  ctx.moveTo(left.x, left.y + 24); ctx.lineTo(bottom.x, bottom.y + 24);
+  ctx.lineTo(right.x, right.y + 24); ctx.lineTo(right.x, right.y + 6);
+  ctx.lineTo(bottom.x, bottom.y + 6); ctx.lineTo(left.x, left.y + 6);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e9d8a6';
+  ctx.strokeStyle = '#b99b5f'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(top.x, top.y); ctx.lineTo(right.x, right.y);
+  ctx.lineTo(bottom.x, bottom.y); ctx.lineTo(left.x, left.y);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
 }
 function drawTree(ctx, x, y) {
   ctx.fillStyle = '#7a4a21'; ctx.fillRect(x - 3, y - 8, 6, 12);
@@ -70,18 +111,7 @@ export function drawUnit(ctx, unit, state) {
   }
   const bob = Math.sin(Date.now() / 420 + unit.id) * 2;
   const y = p.y - 28 + bob;
-  ctx.fillStyle = unit.color;
-  ctx.strokeStyle = '#263238'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.ellipse(p.x, y + 22, 24, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.35)';
-  ctx.beginPath(); ctx.ellipse(p.x - 9, y + 12, 10, 18, -0.4, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffe0bd';
-  ctx.beginPath(); ctx.arc(p.x, y - 12, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#263238';
-  ctx.beginPath(); ctx.arc(p.x - 6, y - 13, 2.6, 0, Math.PI * 2); ctx.arc(p.x + 6, y - 13, 2.6, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#263238'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(p.x, y - 7, 6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-  drawHat(ctx, unit, p.x, y - 27);
+  drawClassSilhouette(ctx, unit, p.x, y);
   ctx.font = '800 15px system-ui, sans-serif';
   const w = ctx.measureText(unit.word).width + 16;
   ctx.fillStyle = unit.team === 'hero' ? '#fff8e7' : '#2f3542';
@@ -104,5 +134,119 @@ function drawHat(ctx, unit, x, y) {
   } else {
     ctx.beginPath(); ctx.arc(x, y + 4, 16, Math.PI, 0); ctx.fill(); ctx.stroke();
     ctx.fillRect(x - 20, y + 2, 40, 5);
+  }
+}
+function ink(ctx, fill, width = 3) {
+  ctx.fillStyle = fill; ctx.strokeStyle = '#263238'; ctx.lineWidth = width;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+}
+function shape(ctx, points, fill) {
+  ink(ctx, fill); ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (const point of points.slice(1)) ctx.lineTo(point[0], point[1]);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+function disc(ctx, x, y, rx, ry, fill) {
+  ink(ctx, fill); ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+function face(ctx, x, y, dark = false) {
+  ctx.fillStyle = dark ? '#fff' : '#263238';
+  ctx.beginPath();
+  ctx.arc(x - 6, y, 2.6, 0, Math.PI * 2);
+  ctx.arc(x + 6, y, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = dark ? '#fff' : '#263238'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y + 5, 6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+}
+function drawClassSilhouette(ctx, unit, x, y) {
+  const word = unit.word;
+  const c = unit.color;
+  if (word === 'Bridge') {
+    shape(ctx, [[x - 34, y + 42], [x - 34, y + 8], [x - 18, y - 8], [x + 18, y - 8], [x + 34, y + 8], [x + 34, y + 42], [x + 18, y + 42], [x + 18, y + 20], [x, y + 8], [x - 18, y + 20], [x - 18, y + 42]], '#a9744f');
+    ctx.strokeStyle = '#6f4428'; ctx.lineWidth = 3;
+    for (const dx of [-24, -8, 8, 24]) { ctx.beginPath(); ctx.moveTo(x + dx, y - 2); ctx.lineTo(x + dx, y + 40); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(x, y + 24, 17, Math.PI, 0); ctx.stroke();
+    return;
+  }
+  if (word === 'Dragon') {
+    shape(ctx, [[x - 8, y + 2], [x - 46, y - 22], [x - 34, y + 12], [x - 14, y + 18]], '#8e44ad');
+    shape(ctx, [[x + 8, y + 2], [x + 46, y - 22], [x + 34, y + 12], [x + 14, y + 18]], '#8e44ad');
+    disc(ctx, x, y + 22, 25, 29, c);
+    disc(ctx, x + 8, y - 12, 20, 17, c);
+    shape(ctx, [[x + 20, y - 18], [x + 42, y - 8], [x + 20, y + 2]], '#ff8c42');
+    shape(ctx, [[x - 8, y - 24], [x - 16, y - 42], [x + 2, y - 28]], '#ffeaa7');
+    shape(ctx, [[x + 8, y - 26], [x + 8, y - 44], [x + 18, y - 26]], '#ffeaa7');
+    face(ctx, x + 8, y - 14);
+    ctx.fillStyle = '#ff6b35';
+    ctx.beginPath(); ctx.moveTo(x + 40, y - 8); ctx.lineTo(x + 58, y - 2); ctx.lineTo(x + 40, y + 4); ctx.closePath(); ctx.fill();
+    return;
+  }
+  if (word === 'Fire') {
+    shape(ctx, [[x, y - 44], [x + 14, y - 18], [x + 28, y - 24], [x + 22, y + 18], [x + 8, y + 44], [x - 16, y + 42], [x - 28, y + 12], [x - 16, y - 14], [x - 24, y - 30]], '#ff6b35');
+    shape(ctx, [[x, y - 20], [x + 14, y + 8], [x + 6, y + 38], [x - 12, y + 34], [x - 14, y + 2]], '#ffd32a');
+    face(ctx, x, y + 8);
+    return;
+  }
+  if (word === 'Wall' || word === 'Gate') {
+    shape(ctx, [[x - 32, y + 44], [x - 32, y - 18], [x - 20, y - 18], [x - 20, y - 32], [x - 7, y - 32], [x - 7, y - 18], [x + 7, y - 18], [x + 7, y - 32], [x + 20, y - 32], [x + 20, y - 18], [x + 32, y - 18], [x + 32, y + 44]], '#b8c4ce');
+    ctx.strokeStyle = '#71808c'; ctx.lineWidth = 2;
+    for (const yy of [-2, 14, 30]) { ctx.beginPath(); ctx.moveTo(x - 30, y + yy); ctx.lineTo(x + 30, y + yy); ctx.stroke(); }
+    face(ctx, x, y + 4);
+    return;
+  }
+  if (word === 'River') {
+    shape(ctx, [[x - 16, y - 34], [x + 18, y - 28], [x + 8, y - 4], [x + 28, y + 16], [x + 12, y + 44], [x - 24, y + 40], [x - 10, y + 14], [x - 30, y - 6]], '#35a7e8');
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 4;
+    for (const yy of [-14, 8, 28]) {
+      ctx.beginPath(); ctx.moveTo(x - 18, y + yy);
+      ctx.quadraticCurveTo(x, y + yy - 9, x + 18, y + yy); ctx.stroke();
+    }
+    face(ctx, x, y - 18);
+    return;
+  }
+  if (word === 'Crown' || unit.kind === 'royal') {
+    disc(ctx, x, y + 24, 24, 27, c);
+    shape(ctx, [[x - 24, y - 8], [x - 20, y - 38], [x - 6, y - 18], [x, y - 44], [x + 8, y - 18], [x + 22, y - 38], [x + 25, y - 8]], '#ffd32a');
+    disc(ctx, x, y - 20, 6, 6, '#eb3b5a');
+    disc(ctx, x, y - 2, 16, 15, '#ffe0bd');
+    face(ctx, x, y - 4);
+    return;
+  }
+  disc(ctx, x, y + 22, 24, 28, c);
+  ctx.fillStyle = 'rgba(255,255,255,.34)';
+  ctx.beginPath(); ctx.ellipse(x - 9, y + 12, 10, 18, -0.4, 0, Math.PI * 2); ctx.fill();
+  disc(ctx, x, y - 12, 17, 17, word === 'Shadow' ? '#2f3542' : '#ffe0bd');
+  face(ctx, x, y - 13, word === 'Shadow');
+  if (word === 'Knight') {
+    shape(ctx, [[x - 17, y - 18], [x - 12, y - 38], [x + 13, y - 38], [x + 17, y - 18], [x + 8, y - 8], [x - 8, y - 8]], '#dfe6e9');
+    shape(ctx, [[x - 2, y - 38], [x + 18, y - 50], [x + 12, y - 34]], '#eb3b5a');
+    shape(ctx, [[x - 30, y + 8], [x - 12, y + 2], [x - 12, y + 34], [x - 21, y + 46], [x - 30, y + 34]], '#3867d6');
+    ctx.strokeStyle = '#dfe6e9'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x + 20, y + 34); ctx.lineTo(x + 38, y - 8); ctx.stroke();
+  } else if (word === 'Archer') {
+    shape(ctx, [[x - 18, y - 16], [x, y - 42], [x + 18, y - 16], [x + 10, y - 8], [x - 10, y - 8]], '#20bf6b');
+    ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x + 24, y + 12, 25, -1.25, 1.25); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x + 31, y - 11); ctx.lineTo(x + 31, y + 35); ctx.stroke();
+  } else if (word === 'Teacher') {
+    shape(ctx, [[x - 28, y + 16], [x, y + 8], [x + 28, y + 16], [x + 28, y + 40], [x, y + 32], [x - 28, y + 40]], '#fff8e7');
+    ctx.strokeStyle = '#3867d6'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y + 9); ctx.lineTo(x, y + 33); ctx.stroke();
+    ctx.strokeStyle = '#263238'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x - 7, y - 13, 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 7, y - 13, 7, 0, Math.PI * 2); ctx.stroke();
+  } else if (word === 'Lantern') {
+    const glow = ctx.createRadialGradient(x, y + 12, 4, x, y + 12, 48);
+    glow.addColorStop(0, 'rgba(255,224,120,.9)');
+    glow.addColorStop(1, 'rgba(255,224,120,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y + 12, 48, 0, Math.PI * 2); ctx.fill();
+    shape(ctx, [[x - 16, y - 2], [x + 16, y - 2], [x + 20, y + 36], [x - 20, y + 36]], '#ffd32a');
+    ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x, y - 8, 12, Math.PI, 0); ctx.stroke();
+  } else if (word === 'Shadow') {
+    shape(ctx, [[x - 20, y - 14], [x, y - 44], [x + 20, y - 14], [x + 12, y - 4], [x - 12, y - 4]], '#2f3542');
+  } else {
+    drawHat(ctx, unit, x, y - 27);
   }
 }

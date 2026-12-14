@@ -57,26 +57,26 @@ function drawBattle(ctx, state) {
   text(ctx, sentence, 458, 132, sentence.length > 34 ? 18 : 24, '#2d2418', 'center', 900);
   const detail = plan ? `Score ${plan.score}/100 · ${plan.inRange ? 'Damage ' + plan.damage : 'OUT OF RANGE'} · Invert: ${plan.inversion}` : '';
   text(ctx, detail, 458, 156, 14, plan && plan.ordered ? '#218c74' : '#c0392b', 'center', 800);
-  panel(ctx, 18, 468, 988, 154, 'rgba(255,248,231,.97)');
-  text(ctx, 'VERB', 42, 492, 14, '#7a5a35', 'left', 900);
+  panel(ctx, 18, 482, 988, 140, 'rgba(255,248,231,.96)');
+  text(ctx, 'VERB', 42, 502, 14, '#7a5a35', 'left', 900);
   [['active', 'ACTIVE'], ['inversion', 'INVERT'], ['passive', 'PASSIVE'], ['negation', 'NOT']].forEach(([voice, label], i) => {
-    addButton(ctx, 'voice:' + voice, 300 + i * 104, 478, 96, 26, label, state.voice === voice, '#8854d0');
+    addButton(ctx, 'voice:' + voice, 300 + i * 104, 490, 96, 24, label, state.voice === voice, '#8854d0');
   });
   const verbStart = Math.max(0, VERBS.indexOf(state.verb) - 2);
   VERBS.slice(verbStart, verbStart + 6).forEach((verb, i) => {
-    addButton(ctx, 'verb:' + verb.verb, 42 + i * 104, 510, 96, 38, verb.verb, verb === state.verb, '#3867d6');
+    addButton(ctx, 'verb:' + verb.verb, 42 + i * 104, 520, 96, 34, verb.verb, verb === state.verb, '#3867d6');
   });
-  addButton(ctx, 'verb-next', 666, 510, 72, 38, 'MORE', false);
-  text(ctx, 'ADJECTIVES · ' + ADJECTIVE_ORDER, 42, 566, 13, '#7a5a35', 'left', 900);
+  addButton(ctx, 'verb-next', 666, 520, 72, 34, 'MORE', false);
+  text(ctx, 'ADJECTIVES · ' + ADJECTIVE_ORDER, 42, 570, 13, '#7a5a35', 'left', 900);
   ADJECTIVES.slice(0, 6).forEach((adj, i) => {
     const active = state.adjectives.includes(adj);
-    addButton(ctx, 'adj:' + adj.word, 42 + i * 104, 584, 96, 32, adj.word, active, '#8854d0');
+    addButton(ctx, 'adj:' + adj.word, 42 + i * 104, 582, 96, 30, adj.word, active, '#8854d0');
   });
   PUNCTUATION.slice(0, 6).forEach((punct, i) => {
-    addButton(ctx, 'punct:' + punct.mark, 760 + (i % 3) * 76, 486 + Math.floor(i / 3) * 44, 68, 36, punct.mark, punct === state.punctuation, '#e67e22');
+    addButton(ctx, 'punct:' + punct.mark, 760 + (i % 3) * 76, 492 + Math.floor(i / 3) * 40, 68, 32, punct.mark, punct === state.punctuation, '#e67e22');
   });
-  addButton(ctx, 'move', 760, 584, 104, 36, state.mode === 'move' ? 'MOVING' : 'MOVE', state.mode === 'move', '#20bf6b');
-  addButton(ctx, 'commit', 876, 584, 112, 36, 'COMMIT', true, '#eb3b5a');
+  addButton(ctx, 'move', 760, 582, 104, 30, state.mode === 'move' ? 'MOVING' : 'MOVE', state.mode === 'move', '#20bf6b');
+  addButton(ctx, 'commit', 876, 582, 112, 30, 'COMMIT', true, '#eb3b5a');
   text(ctx, state.message, 512, 448, 15, '#3a2d1d', 'center', 800);
   if (state.forecast) {
     panel(ctx, 706, 82, 300, 62, 'rgba(47,53,66,.92)');
