@@ -7,14 +7,28 @@ import { terrainFor } from './terrain-for-map.js';
 import { makeUnit, resetUnitIds } from './make-unit-from-word.js';
 import { enemyForecast } from './enemy-forecast.js';
 
-const HEROES = ['Knight', 'Archer', 'River', 'Teacher', 'Lantern'];
-const FOES = ['Bridge', 'Dragon', 'Shadow', 'Tower', 'Wolf', 'Giant', 'Gate', 'Spider', 'Frost'];
+const SQUADS = [
+  ['Knight', 'Archer', 'River', 'Teacher', 'Lantern'],
+  ['Singer', 'Horse', 'Book', 'Child', 'Shield'],
+  ['Farmer', 'Eagle', 'Garden', 'Bell', 'Queen'],
+  ['Sailor', 'Ocean', 'Compass', 'Boat', 'Star'],
+  ['Baker', 'Fox', 'Kitchen', 'Key', 'Sun'],
+  ['Crown', 'Wall', 'Fire', 'Hammer', 'Moon'],
+];
+const HERO_POSITIONS = [
+  [[4, 1], [1, 2], [2, 3], [0, 3], [1, 5]],
+  [[3, 1], [0, 2], [2, 4], [1, 3], [0, 5]],
+  [[4, 2], [1, 1], [3, 4], [0, 4], [2, 5]],
+  [[3, 0], [1, 3], [2, 2], [0, 1], [1, 5]],
+];
+const FOES = ['Bridge', 'Dragon', 'Shadow', 'Tower', 'Wolf', 'Giant', 'Gate', 'Spider', 'Frost', 'Thorn', 'Mirror', 'Storm', 'Candle', 'Harbor', 'Thunder'];
 export function createState(mapIndex = 0) {
   resetUnitIds();
   const map = MAPS[mapIndex % MAPS.length];
   const units = [];
-  const heroPos = [[4, 1], [1, 2], [2, 3], [0, 3], [1, 5]];
-  HEROES.forEach((name, i) => units.push(makeUnit(wordByName(name), 'hero', heroPos[i][0], heroPos[i][1])));
+  const squad = SQUADS[mapIndex % SQUADS.length];
+  const heroPos = HERO_POSITIONS[mapIndex % HERO_POSITIONS.length];
+  squad.forEach((name, i) => units.push(makeUnit(wordByName(name), 'hero', heroPos[i][0], heroPos[i][1])));
   const foePos = [[6, 0], [7, 2], [5, 3], [7, 4], [5, 5], [7, 5], [6, 1], [7, 3], [6, 4]];
   const foeCount = Math.min(foePos.length, map.foe);
   for (let i = 0; i < foeCount; i++) {
@@ -31,7 +45,7 @@ export function createState(mapIndex = 0) {
     mode: 'sentence', voice: 'active', movedThisTurn: false,
     adjectivePage: 0, punctuationPage: 0,
     message: 'The sentence is the weapon: word order decides who burns, so grammar is tactics.',
-    sound: true, codexPage: 0, forecast: null, winner: null,
+    sound: true, codexPage: 0, forecast: null, winner: null, fx: null, squad,
   };
   state.forecast = enemyForecast(state);
   return state;

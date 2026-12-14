@@ -11,3 +11,18 @@ Play offline from `game/index.html` through any static server. No network reques
 [![make.fun](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
+
+## What changed in the big polish
+
+- Premium trapezoid board on open ground: wooden rim, one sun, cel-shaded
+  units standing on team plinths, detailed meadow, forest, river, hill and
+  gate tiles.
+- Feel: sentence beams carry the verb across the board, damage bursts,
+  floating HP numbers, screen shake, move trails, shield rings, victory
+  banner, and layered sentence sounds.
+- Catalogue codex with five full pages: all 72 words, 36 verbs with effect
+  and power, 48 sentences, 24 maps with terrain and foe counts, and 18
+  punctuation relics with ink costs.
+- Six rotating hero squads and fifteen foe words, so maps field different
+  armies; six synergy rules reward element, home terrain, textbook order,
+  bold wordplay, comebacks and ink economy.

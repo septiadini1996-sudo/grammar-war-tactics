@@ -56,6 +56,12 @@ import { ruleForecastRead } from './rule-forecast-read.js';
 import { ruleLedgerMemory } from './rule-ledger-memory.js';
 import { ruleCodexStudy } from './rule-codex-study.js';
 import { ruleClearEnglish } from './rule-clear-english.js';
+import { ruleSynergyElement } from './rule-synergy-element.js';
+import { ruleSynergyTerrainHome } from './rule-synergy-terrain-home.js';
+import { ruleSynergyClearSentence } from './rule-synergy-clear-sentence.js';
+import { ruleSynergyRiskyInversion } from './rule-synergy-risky-inversion.js';
+import { ruleSynergyComeback } from './rule-synergy-comeback.js';
+import { ruleSynergyInkEconomy } from './rule-synergy-ink-economy.js';
 export const EXTRA_RULES = [
   ruleCapitalSubject, ruleThirdPersonS, ruleVocabularyMeaning, ruleVerbMeaning, ruleAdjectiveCount,
   ruleOpinionFirst, ruleSizeSecond, ruleColorLate, ruleMaterialLast, ruleFullStopClear,
@@ -68,5 +74,7 @@ export const EXTRA_RULES = [
   ruleHealthySubject, ruleActedSubject, ruleSameKind, ruleDifferentKind, ruleLongWord,
   ruleShortWord, ruleVowelStart, ruleConsonantStart, rulePluralFeel, ruleProperNoun,
   ruleSentenceLength, ruleInkCost, ruleMapLesson, ruleTurnOrder, ruleForecastRead,
-  ruleLedgerMemory, ruleCodexStudy, ruleClearEnglish,
+  ruleLedgerMemory, ruleCodexStudy, ruleClearEnglish, ruleSynergyElement,
+  ruleSynergyTerrainHome, ruleSynergyClearSentence, ruleSynergyRiskyInversion,
+  ruleSynergyComeback, ruleSynergyInkEconomy,
 ];

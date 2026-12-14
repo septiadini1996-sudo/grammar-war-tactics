@@ -5,8 +5,9 @@ import { draw, UI } from './render/draw-screens.js';
 import { VERBS, verbByName } from './data/catalogue-all-verbs.js';
 import { PUNCTUATION, punctuationByMark } from './data/catalogue-all-punctuation.js';
 import { ADJECTIVES } from './data/adjectives-order.js';
-import { playTone } from './engine/sound-toggle.js';
+import { playTone, playSentenceSound } from './engine/sound-toggle.js';
 import { runSelftest } from './engine/selftest-catalogue.js';
+import { spawnSentenceFx } from './engine/fx-events.js';
 
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');
@@ -33,7 +34,12 @@ function stageShot(name) {
   if (name === 'menu') state.screen = 'menu';
   if (name === 'ledger') state.screen = 'ledger';
   if (name === 'codex') state.screen = 'codex';
-  if (name === 'cover') state.screen = 'battle';
+  if (name === 'cover') {
+    state.screen = 'battle';
+    const knight = state.units[0];
+    const bridge = state.units[5];
+    spawnSentenceFx(state, knight, bridge, { sentence: 'Knight burns Bridge!', beneficial: false, heal: 0, shield: 0 }, 20);
+  }
   if (name === 'plan') {
     state.screen = 'battle';
     state.subjectId = state.units[2].id;
@@ -79,7 +85,10 @@ function handleButton(id) {
   else if (id === 'sound') state.sound = !state.sound;
   else if (id === 'move') state.mode = state.mode === 'move' ? 'sentence' : 'move';
   else if (id.startsWith('voice:')) state.voice = id.slice(6);
-  else if (id === 'commit') executeSentence(state);
+  else if (id === 'commit') {
+    const plan = executeSentence(state);
+    playSentenceSound(state.sound, state.winner === 'hero' ? 'win' : state.winner === 'foe' ? 'lose' : plan && plan.heal > 0 ? 'heal' : plan && plan.shield > 0 && plan.damage === 0 ? 'shield' : 'hit');
+  } else if (id.startsWith('codex-page:')) state.codexPage = Number(id.slice(11));
   else if (id === 'next-map') {
     const carried = {
       ink: state.ink + 12, score: state.score, ledger: state.ledger,
@@ -116,7 +125,7 @@ canvas.addEventListener('pointerdown', (event) => {
     else if (unit.team === 'hero') state.subjectId = unit.id;
     else state.objectId = unit.id;
     state.message = `${unit.word}: ${unit.meaning}. HP ${unit.hp}/${unit.maxHp}, move ${unit.move}, range ${unit.range}.`;
-    playTone(state.sound, 600);
+    playSentenceSound(state.sound, 'select');
     return;
   }
   const tile = tileAt(p.x, p.y);

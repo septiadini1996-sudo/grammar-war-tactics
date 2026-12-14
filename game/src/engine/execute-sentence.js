@@ -1,6 +1,7 @@
 import { planSentence } from './sentence-plan.js';
 import { enemyForecast } from './enemy-forecast.js';
 import { inside } from './board-geometry.js';
+import { spawnSentenceFx, spawnMoveFx, spawnFloater } from './fx-events.js';
 
 function hurt(unit, amount) {
   let left = amount;
@@ -46,6 +47,7 @@ export function executeSentence(state) {
   if (plan.boost > 0) object.boost += plan.boost;
   if (plan.push > 0 && inside(object.x + 1, object.y)) object.x += 1;
   if (plan.pull > 0 && inside(object.x - 1, object.y)) object.x -= 1;
+  spawnSentenceFx(state, subject, object, plan, dealt);
   subject.acted = true;
   state.score += plan.score;
   state.sentencesDone += 1;
@@ -66,6 +68,7 @@ export function enemyTurn(state) {
   const { foe, target } = forecast;
   const damage = forecast.damage;
   const dealt = hurt(target, damage);
+  spawnSentenceFx(state, foe, target, { sentence: forecast.sentence, beneficial: false, heal: 0, shield: 0 }, dealt);
   state.ledger.unshift({ sentence: forecast.sentence, score: 55, damage: dealt, note: 'Enemy sentence' });
   state.message += ` Enemy: ${forecast.sentence} ${target.word} takes ${dealt}.`;
   state.turn += 1;
@@ -90,8 +93,11 @@ export function moveSubject(state, x, y) {
   const dist = Math.abs(subject.x - x) + Math.abs(subject.y - y);
   const occupied = state.units.some((u) => u.alive && u.x === x && u.y === y);
   if (dist === 0 || dist > subject.move || occupied) return false;
+  const fromX = subject.x;
+  const fromY = subject.y;
   subject.x = x;
   subject.y = y;
+  spawnMoveFx(state, subject, fromX, fromY);
   state.movedThisTurn = true;
   state.mode = 'sentence';
   state.message = `${subject.word} moves ${dist} tile${dist === 1 ? '' : 's'}. Now build the sentence.`;

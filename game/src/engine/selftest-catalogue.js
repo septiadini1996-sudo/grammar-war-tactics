@@ -68,5 +68,14 @@ export function runSelftest() {
   check('forecast verb is hostile', ['damage', 'slow', 'push', 'pull'].includes(state.forecast.verb.effect));
   check('late map spawns every foe', createState(23).units.filter((u) => u.team === 'foe').length === 9);
   check('terrain changes by map', JSON.stringify(createState(0).tiles) !== JSON.stringify(createState(7).tiles));
+  check('squad changes by map', createState(0).squad.join() !== createState(1).squad.join());
+  check('foe roster changes by map', createState(0).units.filter((u) => u.team === 'foe').map((u) => u.word).join() !== createState(3).units.filter((u) => u.team === 'foe').map((u) => u.word).join());
+  const fxState = createState(0);
+  executeSentence(fxState);
+  check('sentence spawns feel fx', fxState.fx && fxState.fx.beams.length > 0 && fxState.fx.particles.length > 0 && fxState.fx.floaters.length > 0);
+  const synergyState = createState(0);
+  synergyState.subjectId = synergyState.units[2].id;
+  synergyState.verb = VERBS.find((v) => v.verb === 'floods');
+  check('element synergy scores', planSentence(synergyState).notes.includes('Element Synergy'));
   return checks;
 }

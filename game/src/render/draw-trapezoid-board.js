@@ -1,12 +1,18 @@
 import { BOARD, COLS, ROWS, boardPoint, iso, tileCorners, unitScale } from '../engine/board-geometry.js';
 import { tileKind } from '../engine/terrain-for-map.js';
+import { drawSunlight, drawPremiumRim, drawTileDetail, drawUnitPlinth, drawUnitCelShade, drawFx } from './premium-fx.js';
+import { shakeOffset } from '../engine/fx-events.js';
 
 const COLORS = {
   meadow: ['#9ed67a', '#8bcb68'], forest: ['#6fbf73', '#5cab63'],
   river: ['#7fd4f2', '#63c3e8'], hill: ['#d9c27a', '#c9ae62'], gate: ['#e8b07d', '#d99a63'],
 };
 export function drawBoard(ctx, state) {
+  const shake = shakeOffset(state);
+  ctx.save();
+  ctx.translate(shake.x, shake.y);
   drawGround(ctx);
+  drawSunlight(ctx);
   drawBoardShadow(ctx);
   drawBoardBase(ctx);
   drawBoardRivets(ctx);
@@ -30,12 +36,18 @@ export function drawBoard(ctx, state) {
       ctx.fillStyle = 'rgba(255,214,64,.28)';
       ctx.fill();
     }
+    drawTileDetail(ctx, kind, x, y);
     if (kind === 'forest') drawTree(ctx, p.x + 18, p.y - 4);
     if (kind === 'hill') drawHill(ctx, p.x, p.y);
     if (kind === 'river') drawRipple(ctx, p.x, p.y);
   }
+  drawPremiumRim(ctx);
+  drawBoardCoordinates(ctx);
   const sorted = state.units.filter((u) => u.alive).slice().sort((a, b) => a.y - b.y || a.x - b.x);
-  for (const unit of sorted) drawUnit(ctx, unit, state);
+  for (const unit of sorted) drawUnitPlinth(ctx, unit, state);
+  for (const unit of sorted) { drawUnit(ctx, unit, state); drawUnitCelShade(ctx, unit); }
+  drawFx(ctx, state);
+  ctx.restore();
 }
 function drawGround(ctx) {
   const earth = ctx.createLinearGradient(0, 0, 0, 640);
@@ -198,7 +210,7 @@ function drawRipple(ctx, x, y) {
 export function drawUnit(ctx, unit, state) {
   const p = iso(unit.x, unit.y);
   const selected = unit.id === state.subjectId || unit.id === state.objectId;
-  const scale = unitScale(unit.y);
+  const scale = unitScale(unit.y) * 1.14;
   ctx.fillStyle = 'rgba(40,60,30,.28)';
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 18 * scale, 34 * scale, 11 * scale, 0, 0, Math.PI * 2); ctx.fill();
   if (selected) {
@@ -216,8 +228,8 @@ export function drawUnit(ctx, unit, state) {
   const w = ctx.measureText(unit.word).width + 16;
   ctx.fillStyle = unit.team === 'hero' ? '#fff8e7' : '#2f3542';
   ctx.strokeStyle = '#263238'; ctx.lineWidth = 2;
-  const labelX = unit.y === 0 ? -64 : 0;
-  const labelY = unit.y === 0 ? -18 : -49;
+  const labelX = 0;
+  const labelY = unit.y === 0 ? 66 : -49;
   ctx.beginPath(); ctx.roundRect(labelX - w / 2, labelY - 13, w, 24, 12); ctx.fill(); ctx.stroke();
   ctx.fillStyle = unit.team === 'hero' ? '#2d2418' : '#fff';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
