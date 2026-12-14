@@ -78,6 +78,7 @@ function handleButton(id) {
   else if (id === 'ledger') state.screen = 'ledger';
   else if (id === 'sound') state.sound = !state.sound;
   else if (id === 'move') state.mode = state.mode === 'move' ? 'sentence' : 'move';
+  else if (id.startsWith('voice:')) state.voice = id.slice(6);
   else if (id === 'commit') executeSentence(state);
   else if (id === 'next-map') state = createState((state.mapIndex + 1) % 24), state.screen = 'battle';
   else if (id === 'verb-next') {

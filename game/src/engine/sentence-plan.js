@@ -31,11 +31,42 @@ export function planSentence(state) {
     for (const key of Object.keys(delta)) result[key] = (result[key] || 0) + delta[key];
     if (Object.keys(delta).length) result.notes.push(rule.name);
   }
+  const voice = state.voice || 'active';
+  const adjText = adjectives.map((a) => a.word).join(' ');
+  const subjectText = `${adjText ? adjText + ' ' : ''}${subject.word}`;
+  result.voice = voice;
+  result.actorId = subject.id;
+  result.targetId = object.id;
+  result.inversion = `${object.word} ${verb.verb} ${subject.word}${punctuation.mark}`;
+  if (voice === 'inversion') {
+    result.actorId = object.id;
+    result.targetId = subject.id;
+    result.sentence = result.inversion;
+    result.structure = 'Inversion: Object + Verb + Subject';
+    result.score += 18;
+  } else if (voice === 'passive') {
+    const participle = verb.base.endsWith('e') ? verb.base + 'd' : verb.base + 'ed';
+    result.sentence = `${object.word} is ${participle} by ${subjectText}${punctuation.mark}`;
+    result.structure = 'Passive: Object + is + participle + by Subject';
+    result.shield += 4;
+    result.score += 14;
+  } else if (voice === 'negation') {
+    result.sentence = `${subjectText} does not ${verb.base} ${object.word}${punctuation.mark}`;
+    result.structure = 'Negation: Subject + does not + verb + Object';
+    result.damage = 0;
+    result.shield += 8;
+    result.slow += 1;
+    result.score += 16;
+  } else {
+    result.sentence = `${subjectText} ${verb.verb} ${object.word}${punctuation.mark}`;
+    result.structure = `${adjText ? 'Adjective + ' : ''}Subject + Verb + Object + ${punctuation.name}`;
+  }
+  if (punctuation.mark === '?') {
+    result.damage = Math.ceil(result.damage / 2);
+    result.structure += ' · Question reveals forecast';
+  }
   result.damage = Math.max(0, Math.min(20, result.damage));
   result.score = Math.max(0, Math.min(100, Math.round(result.score / 1.7)));
-  const adjText = adjectives.map((a) => a.word).join(' ');
-  result.sentence = `${adjText ? adjText + ' ' : ''}${subject.word} ${verb.verb} ${object.word}${punctuation.mark}`;
-  result.structure = `${adjText ? 'Adjective + ' : ''}Subject + Verb + Object + ${punctuation.name}`;
   result.ordered = ordered;
   result.inRange = ctx.distance <= subject.range;
   result.distance = ctx.distance;

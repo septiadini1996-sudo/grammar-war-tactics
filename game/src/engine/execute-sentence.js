@@ -16,8 +16,8 @@ function hurt(unit, amount) {
 export function executeSentence(state) {
   const plan = planSentence(state);
   if (!plan || state.winner) return plan;
-  const subject = state.units.find((u) => u.id === state.subjectId);
-  const object = state.units.find((u) => u.id === state.objectId);
+  const subject = state.units.find((u) => u.id === plan.actorId);
+  const object = state.units.find((u) => u.id === plan.targetId);
   if (!plan.inRange) {
     state.message = `Out of range: ${plan.distance} tiles, range ${subject.range}. Move first.`;
     return plan;

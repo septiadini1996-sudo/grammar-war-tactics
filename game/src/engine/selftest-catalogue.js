@@ -31,6 +31,18 @@ export function runSelftest() {
   check('object or forecast changed', state.units.find((u) => u.id === state.objectId).hp <= before);
   const moved = moveSubject(state, 3, 0);
   check('move subject', moved);
+  const voiceState = createState(0);
+  voiceState.voice = 'inversion';
+  const inverted = planSentence(voiceState);
+  check('inversion swaps actor target', inverted.actorId === voiceState.objectId && inverted.targetId === voiceState.subjectId);
+  voiceState.voice = 'passive';
+  check('passive sentence', planSentence(voiceState).sentence.includes(' is '));
+  voiceState.voice = 'negation';
+  const negated = planSentence(voiceState);
+  check('negation cancels damage', negated.damage === 0 && negated.sentence.includes('does not'));
+  voiceState.voice = 'active';
+  voiceState.punctuation = PUNCTUATION.find((p) => p.mark === '?');
+  check('question reveals', planSentence(voiceState).structure.includes('Question reveals'));
   check('forecast exists', !!state.forecast);
   check('lessons in maps', MAPS.every((m) => m.lesson.length > 5));
   return checks;

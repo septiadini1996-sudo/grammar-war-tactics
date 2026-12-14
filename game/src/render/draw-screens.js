@@ -31,7 +31,7 @@ export function draw(ctx, state) {
 function drawTop(ctx, state) {
   panel(ctx, 18, 14, 300, 62);
   text(ctx, 'GRAMMAR WAR', 36, 38, 28, '#5b3413', 'left', 900);
-  text(ctx, 'Learn English by tactics', 36, 62, 14, '#7a5a35', 'left', 700);
+  text(ctx, 'The sentence is the weapon.', 36, 62, 14, '#7a5a35', 'left', 700);
   panel(ctx, 706, 14, 300, 62);
   text(ctx, `Map ${state.mapIndex + 1}/24 · Turn ${state.turn}`, 856, 38, 19, '#2d2418', 'center', 900);
   text(ctx, `Ink ${state.ink} · Sentence score ${state.score}`, 856, 62, 15, '#7a5a35', 'center', 800);
@@ -39,7 +39,7 @@ function drawTop(ctx, state) {
 function drawMenu(ctx, state) {
   panel(ctx, 262, 132, 500, 360, 'rgba(255,248,231,.96)');
   text(ctx, 'Words are units.', 512, 182, 38, '#5b3413', 'center', 900);
-  text(ctx, 'Word order decides the action.', 512, 222, 22, '#3867d6', 'center', 900);
+  text(ctx, 'Word order decides who burns, so grammar is tactics.', 512, 222, 19, '#3867d6', 'center', 900);
   text(ctx, 'Knight burns Bridge.  ≠  Bridge burns Knight.', 512, 262, 21, '#c0392b', 'center', 900);
   text(ctx, '72 words · 36 verbs · 48 sentences', 512, 304, 20, '#2d2418', 'center', 800);
   text(ctx, '24 maps · 18 punctuation relics', 512, 334, 20, '#2d2418', 'center', 800);
@@ -52,13 +52,16 @@ function drawBattle(ctx, state) {
   const plan = planSentence(state);
   drawRoster(ctx, state);
   panel(ctx, 224, 82, 468, 86, 'rgba(255,248,231,.97)');
-  text(ctx, 'PLAN · Subject + Verb + Object', 458, 104, 15, '#3867d6', 'center', 900);
+  text(ctx, plan ? 'PLAN · ' + plan.structure : 'PLAN · Subject + Verb + Object', 458, 104, 14, '#3867d6', 'center', 900);
   const sentence = plan ? plan.sentence : 'Choose subject, verb, object';
   text(ctx, sentence, 458, 132, sentence.length > 34 ? 18 : 24, '#2d2418', 'center', 900);
-  const detail = plan ? `Score ${plan.score}/100 · ${plan.inRange ? 'Damage ' + plan.damage : 'OUT OF RANGE'} · ${plan.ordered ? 'Adjective order clear' : 'Adjective order wrong'}` : '';
+  const detail = plan ? `Score ${plan.score}/100 · ${plan.inRange ? 'Damage ' + plan.damage : 'OUT OF RANGE'} · Invert: ${plan.inversion}` : '';
   text(ctx, detail, 458, 156, 14, plan && plan.ordered ? '#218c74' : '#c0392b', 'center', 800);
   panel(ctx, 18, 468, 988, 154, 'rgba(255,248,231,.97)');
   text(ctx, 'VERB', 42, 492, 14, '#7a5a35', 'left', 900);
+  [['active', 'ACTIVE'], ['inversion', 'INVERT'], ['passive', 'PASSIVE'], ['negation', 'NOT']].forEach(([voice, label], i) => {
+    addButton(ctx, 'voice:' + voice, 300 + i * 104, 478, 96, 26, label, state.voice === voice, '#8854d0');
+  });
   const verbStart = Math.max(0, VERBS.indexOf(state.verb) - 2);
   VERBS.slice(verbStart, verbStart + 6).forEach((verb, i) => {
     addButton(ctx, 'verb:' + verb.verb, 42 + i * 104, 510, 96, 38, verb.verb, verb === state.verb, '#3867d6');
@@ -108,10 +111,11 @@ function drawLedger(ctx, state) {
     const y = 214 + i * 38;
     text(ctx, row.sentence, 190, y, 19, '#2d2418', 'left', 800);
     text(ctx, `Score ${row.score}`, 650, y, 16, '#218c74', 'left', 900);
-    text(ctx, row.note, 760, y, 14, '#7a5a35', 'left', 700);
+    text(ctx, row.note, 852, y, 13, '#7a5a35', 'right', 700);
   });
   panel(ctx, 190, 420, 644, 52, '#eaf7d8');
-  text(ctx, 'LESSON · Subject acts, object receives. Adjective order: opinion → size → age → color.', 512, 446, 15, '#3867d6', 'center', 900);
+  text(ctx, 'LESSON · Subject acts, object receives.', 512, 438, 15, '#3867d6', 'center', 900);
+  text(ctx, 'Adjective order: opinion → size → age → color.', 512, 458, 14, '#3867d6', 'center', 800);
   text(ctx, `Total sentence score ${state.score} · Ink ${state.ink} · Sentences ${state.sentencesDone}`, 512, 492, 18, '#2d2418', 'center', 900);
   addButton(ctx, 'next-map', 352, 516, 150, 40, 'NEXT MAP', true, '#20bf6b');
   addButton(ctx, 'battle', 522, 516, 150, 40, 'BATTLE', false);
