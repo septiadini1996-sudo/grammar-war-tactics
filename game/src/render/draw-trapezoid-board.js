@@ -24,6 +24,7 @@ export function drawBoard(ctx, state) {
   }
   drawFarShore(ctx);
   drawBoardBase(ctx);
+  drawBoardRivets(ctx);
   drawBoardCoordinates(ctx);
   const subject = state.units.find((u) => u.id === state.subjectId);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -94,6 +95,22 @@ function drawBoardBase(ctx) {
     const left = boardPoint(0, row);
     const right = boardPoint(COLS, row);
     ctx.beginPath(); ctx.moveTo(left.x, left.y); ctx.lineTo(right.x, right.y); ctx.stroke();
+  }
+}
+function drawBoardRivets(ctx) {
+  const rivetRows = [0, ROWS];
+  ctx.fillStyle = '#8a6d3b';
+  ctx.strokeStyle = 'rgba(91,52,19,.55)';
+  ctx.lineWidth = 1;
+  for (const row of rivetRows) {
+    for (let column = 0; column <= COLS; column++) {
+      const point = boardPoint(column, row);
+      const y = row === 0 ? point.y - 7 : point.y + 7;
+      ctx.beginPath();
+      ctx.arc(point.x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 }
 function drawBoardCoordinates(ctx) {
