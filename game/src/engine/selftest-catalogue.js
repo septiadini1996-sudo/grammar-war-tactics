@@ -7,6 +7,7 @@ import { createState } from './game-state.js';
 import { planSentence, adjectiveOrdered } from './sentence-plan.js';
 import { executeSentence, moveSubject } from './execute-sentence.js';
 import { ADJECTIVES } from '../data/adjectives-order.js';
+import { boardPoint, tileAt, tileCenter } from './board-geometry.js';
 
 export function runSelftest() {
   const checks = [];
@@ -44,6 +45,13 @@ export function runSelftest() {
   voiceState.punctuation = PUNCTUATION.find((p) => p.mark === '?');
   check('question reveals', planSentence(voiceState).structure.includes('Question reveals'));
   check('forecast exists', !!state.forecast);
+  const topWidth = boardPoint(8, 0).x - boardPoint(0, 0).x;
+  const bottomWidth = boardPoint(8, 6).x - boardPoint(0, 6).x;
+  check('trapezoid board widens toward viewer', bottomWidth > topWidth + 180);
+  check('upright grid columns stay ordered', tileCenter(1, 3).x < tileCenter(2, 3).x);
+  const clicked = tileCenter(5, 4);
+  const picked = tileAt(clicked.x, clicked.y);
+  check('trapezoid tile picking', picked && picked.x === 5 && picked.y === 4);
   check('lessons in maps', MAPS.every((m) => m.lesson.length > 5));
   return checks;
 }

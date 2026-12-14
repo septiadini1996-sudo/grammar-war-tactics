@@ -1,4 +1,4 @@
-import { COLS, ROWS, TILE_W, TILE_H, iso } from '../engine/board-geometry.js';
+import { BOARD, COLS, ROWS, boardPoint, iso, tileCorners, unitScale } from '../engine/board-geometry.js';
 import { tileKind } from '../engine/terrain-for-map.js';
 
 const COLORS = {
@@ -29,11 +29,10 @@ export function drawBoard(ctx, state) {
     const p = iso(x, y);
     const kind = tileKind(state.tiles, x, y);
     const pair = COLORS[kind] || COLORS.meadow;
+    const corners = tileCorners(x, y);
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y - TILE_H / 2);
-    ctx.lineTo(p.x + TILE_W / 2, p.y);
-    ctx.lineTo(p.x, p.y + TILE_H / 2);
-    ctx.lineTo(p.x - TILE_W / 2, p.y);
+    ctx.moveTo(corners[0].x, corners[0].y);
+    for (const corner of corners.slice(1)) ctx.lineTo(corner.x, corner.y);
     ctx.closePath();
     ctx.fillStyle = pair[(x + y) % 2];
     ctx.fill();
@@ -48,7 +47,7 @@ export function drawBoard(ctx, state) {
     if (kind === 'hill') drawHill(ctx, p.x, p.y);
     if (kind === 'river') drawRipple(ctx, p.x, p.y);
   }
-  const sorted = state.units.filter((u) => u.alive).slice().sort((a, b) => a.x + a.y - (b.x + b.y));
+  const sorted = state.units.filter((u) => u.alive).slice().sort((a, b) => a.y - b.y || a.x - b.x);
   for (const unit of sorted) drawUnit(ctx, unit, state);
 }
 function drawFarShore(ctx) {
@@ -69,20 +68,32 @@ function drawFarShore(ctx) {
   }
 }
 function drawBoardBase(ctx) {
-  const top = { x: 512, y: 174 }, right = { x: 856, y: 346 };
-  const bottom = { x: 596, y: 482 }, left = { x: 252, y: 310 };
+  const rim = 14;
+  const outer = [
+    { x: BOARD.centerX - BOARD.topHalfWidth - rim, y: BOARD.topY - rim },
+    { x: BOARD.centerX + BOARD.topHalfWidth + rim, y: BOARD.topY - rim },
+    { x: BOARD.centerX + BOARD.bottomHalfWidth + rim, y: BOARD.bottomY + rim },
+    { x: BOARD.centerX - BOARD.bottomHalfWidth - rim, y: BOARD.bottomY + rim },
+  ];
   ctx.fillStyle = 'rgba(47,83,45,.34)';
   ctx.beginPath();
-  ctx.moveTo(left.x, left.y + 24); ctx.lineTo(bottom.x, bottom.y + 24);
-  ctx.lineTo(right.x, right.y + 24); ctx.lineTo(right.x, right.y + 6);
-  ctx.lineTo(bottom.x, bottom.y + 6); ctx.lineTo(left.x, left.y + 6);
+  ctx.moveTo(outer[3].x, outer[3].y + 18);
+  ctx.lineTo(outer[2].x, outer[2].y + 18);
+  ctx.lineTo(outer[2].x, outer[2].y);
+  ctx.lineTo(outer[3].x, outer[3].y);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#e9d8a6';
   ctx.strokeStyle = '#b99b5f'; ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(top.x, top.y); ctx.lineTo(right.x, right.y);
-  ctx.lineTo(bottom.x, bottom.y); ctx.lineTo(left.x, left.y);
+  ctx.moveTo(outer[0].x, outer[0].y);
+  for (const corner of outer.slice(1)) ctx.lineTo(corner.x, corner.y);
   ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(146,110,45,.38)'; ctx.lineWidth = 2;
+  for (let row = 0; row <= ROWS; row++) {
+    const left = boardPoint(0, row);
+    const right = boardPoint(COLS, row);
+    ctx.beginPath(); ctx.moveTo(left.x, left.y); ctx.lineTo(right.x, right.y); ctx.stroke();
+  }
 }
 function drawTree(ctx, x, y) {
   ctx.fillStyle = '#7a4a21'; ctx.fillRect(x - 3, y - 8, 6, 12);
@@ -102,27 +113,34 @@ function drawRipple(ctx, x, y) {
 export function drawUnit(ctx, unit, state) {
   const p = iso(unit.x, unit.y);
   const selected = unit.id === state.subjectId || unit.id === state.objectId;
+  const scale = unitScale(unit.y);
   ctx.fillStyle = 'rgba(40,60,30,.28)';
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 16, 30, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 18 * scale, 34 * scale, 11 * scale, 0, 0, Math.PI * 2); ctx.fill();
   if (selected) {
     ctx.strokeStyle = unit.team === 'hero' ? '#ffd32a' : '#ff4757';
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 14, 36, 13, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 16 * scale, 41 * scale, 14 * scale, 0, 0, Math.PI * 2); ctx.stroke();
   }
   const bob = Math.sin(Date.now() / 420 + unit.id) * 2;
-  const y = p.y - 28 + bob;
-  drawClassSilhouette(ctx, unit, p.x, y);
+  const y = p.y - 30 * scale + bob;
+  ctx.save();
+  ctx.translate(p.x, y);
+  ctx.scale(scale, scale);
+  drawClassSilhouette(ctx, unit, 0, 0);
   ctx.font = '800 15px system-ui, sans-serif';
   const w = ctx.measureText(unit.word).width + 16;
   ctx.fillStyle = unit.team === 'hero' ? '#fff8e7' : '#2f3542';
   ctx.strokeStyle = '#263238'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(p.x - w / 2, y - 58, w, 24, 12); ctx.fill(); ctx.stroke();
+  const labelX = unit.y === 0 ? -64 : 0;
+  const labelY = unit.y === 0 ? -18 : -49;
+  ctx.beginPath(); ctx.roundRect(labelX - w / 2, labelY - 13, w, 24, 12); ctx.fill(); ctx.stroke();
   ctx.fillStyle = unit.team === 'hero' ? '#2d2418' : '#fff';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(unit.word, p.x, y - 45);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(p.x - 24, p.y + 22, 48, 7);
+  ctx.fillText(unit.word, labelX, labelY);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(p.x - 27 * scale, p.y + 24 * scale, 54 * scale, 7);
   ctx.fillStyle = unit.team === 'hero' ? '#2ed573' : '#ff6b81';
-  ctx.fillRect(p.x - 24, p.y + 22, 48 * unit.hp / unit.maxHp, 7);
+  ctx.fillRect(p.x - 27 * scale, p.y + 24 * scale, 54 * scale * unit.hp / unit.maxHp, 7);
 }
 function drawHat(ctx, unit, x, y) {
   ctx.fillStyle = unit.team === 'hero' ? '#f7b731' : '#57606f';
