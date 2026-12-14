@@ -4,6 +4,7 @@ import { planSentence } from '../engine/sentence-plan.js';
 import { VERBS } from '../data/catalogue-all-verbs.js';
 import { PUNCTUATION } from '../data/catalogue-all-punctuation.js';
 import { ADJECTIVES } from '../data/adjectives-order.js';
+import { CATALOGUE_LINE } from '../data/catalogue-line.js';
 import { LESSON_SVO } from '../lessons/lesson-subject-verb-object.js';
 import { LESSON_ADJECTIVE } from '../lessons/lesson-adjective-order.js';
 import { LESSON_PUNCTUATION } from '../lessons/lesson-punctuation.js';
@@ -43,9 +44,9 @@ function drawTop(ctx, state) {
   // numbers sharing a single line. No second row above the board.
   panel(ctx, 14, 8, 996, COVER_LAYOUT.topStripHeight);
   text(ctx, 'GRAMMAR WAR', 28, 25, 19, '#5b3413', 'left', 900);
-  const stats = '72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics'
+  const stats = CATALOGUE_LINE
     + `  |  Map ${state.mapIndex + 1}/24 · Turn ${state.turn} · Ink ${state.ink} · Score ${state.score}`;
-  text(ctx, stats, 994, 25, 12.5, '#3867d6', 'right', 900);
+  text(ctx, stats, 994, 25, 11, '#3867d6', 'right', 900);
 }
 // The battle frame, top-slim: one thin strip, one dominant PLAN banner
 // carrying the enemy forecast as a small pill, one command strip. The
@@ -247,7 +248,7 @@ function drawLedger(ctx, state) {
 function drawCodex(ctx, state) {
   panel(ctx, 64, 84, 896, 492, 'rgba(255,248,231,.98)');
   text(ctx, 'GRAMMAR CODEX · LEARN BY PLAYING', 512, 112, 29, '#5b3413', 'center', 900);
-  text(ctx, '72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics', 512, 140, 18, '#3867d6', 'center', 900);
+  text(ctx, CATALOGUE_LINE, 512, 140, 14.5, '#3867d6', 'center', 900);
   const lessons = [LESSON_SVO, LESSON_ADJECTIVE, LESSON_PUNCTUATION, LESSON_VOCABULARY, LESSON_SCORE, LESSON_FORECAST];
   lessons.forEach((lesson, i) => {
     const x = 92 + (i % 3) * 288;

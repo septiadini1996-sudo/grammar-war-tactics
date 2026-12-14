@@ -11,6 +11,8 @@ import { boardPoint, tileAt, tileCenter } from './board-geometry.js';
 import { COVER_LAYOUT } from '../render/draw-screens.js';
 import { MAIN_MENU_ITEMS } from '../render/draw-main-menu.js';
 import { VISUAL_EXTREME } from '../render/visual-extreme.js';
+import { CODEX_PAGES, cataloguePageCounts } from '../render/draw-codex-catalogue.js';
+import { CATALOGUE_LINE } from '../data/catalogue-line.js';
 
 export function runSelftest() {
   const checks = [];
@@ -22,8 +24,8 @@ export function runSelftest() {
   check('18 punctuation', PUNCTUATION.length === 18);
   check('unique words', new Set(WORDS.map((w) => w.word)).size === 72);
   check('unique verbs', new Set(VERBS.map((v) => v.verb)).size === 36);
-  check('adjective order true', adjectiveOrdered([ADJECTIVES[0], ADJECTIVES[2], ADJECTIVES[6]]));
-  check('adjective order false', !adjectiveOrdered([ADJECTIVES[8], ADJECTIVES[0]]));
+  check('adjective order true', adjectiveOrdered([ADJECTIVES[0], ADJECTIVES[4], ADJECTIVES[12]]));
+  check('adjective order false', !adjectiveOrdered([ADJECTIVES[16], ADJECTIVES[0]]));
   const state = createState(0);
   const plan = planSentence(state);
   check('plan sentence', plan && plan.sentence.includes('Knight'));
@@ -90,5 +92,12 @@ export function runSelftest() {
     .every((item) => MAIN_MENU_ITEMS.includes(item)));
   check('visual extreme leaves figures untouched', VISUAL_EXTREME.figuresTouched === false
     && VISUAL_EXTREME.oneSun === 'upper-right' && VISUAL_EXTREME.coverStaysSlim === true);
+  check('24 adjectives four per slot', ADJECTIVES.length === 24
+    && [1, 2, 3, 4, 5, 6].every((slot) => ADJECTIVES.filter((a) => a.slot === slot).length === 4)
+    && new Set(ADJECTIVES.map((a) => a.word)).size === 24);
+  check('codex seven catalogue pages', CODEX_PAGES.length === 7
+    && cataloguePageCounts().join() === '72,36,48,24,18,24,94');
+  check('catalogue line counts every category', CATALOGUE_LINE.includes('24 adjectives')
+    && CATALOGUE_LINE.includes('94 grammar rules') && CATALOGUE_LINE.includes('6 lessons'));
   return checks;
 }

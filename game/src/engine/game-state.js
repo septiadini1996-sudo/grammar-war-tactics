@@ -40,7 +40,7 @@ export function createState(mapIndex = 0) {
     turn: 1, ink: 42, score: 0, sentencesDone: 0, ledger: [],
     subjectId: units[0].id, objectId: units[5].id,
     verb: VERBS[0], punctuation: PUNCTUATION[1],
-    adjectives: [ADJECTIVES[0], ADJECTIVES[2], ADJECTIVES[6]],
+    adjectives: [ADJECTIVES[0], ADJECTIVES[4], ADJECTIVES[12]],
     ownedPunctuation: ['.', '!', '?', ','],
     mode: 'sentence', voice: 'active', movedThisTurn: false,
     adjectivePage: 0, punctuationPage: 0, panelTab: 'verbs',
@@ -51,5 +51,6 @@ export function createState(mapIndex = 0) {
   return state;
 }
 export function catalogueCounts() {
-  return { words: WORDS.length, verbs: VERBS.length, maps: MAPS.length };
+  return { words: WORDS.length, verbs: VERBS.length, maps: MAPS.length,
+    adjectives: ADJECTIVES.length, relics: PUNCTUATION.length };
 }

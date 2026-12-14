@@ -49,7 +49,7 @@ function stageShot(name) {
     state.objectId = state.units[7].id;
     state.verb = VERBS.find((v) => v.verb === 'floods');
     state.punctuation = PUNCTUATION.find((p) => p.mark === ',');
-    state.adjectives = [ADJECTIVES[6], ADJECTIVES[2], ADJECTIVES[0]];
+    state.adjectives = [ADJECTIVES[12], ADJECTIVES[4], ADJECTIVES[0]];
     state.message = 'Wrong adjective order loses clarity. Fix it before COMMIT.';
   }
 }
@@ -103,7 +103,7 @@ function handleButton(id) {
     Object.assign(state, carried);
     state.screen = 'battle';
   } else if (id.startsWith('tab:')) state.panelTab = id.slice(4);
-  else if (id === 'adj-next') state.adjectivePage = (state.adjectivePage + 1) % 3;
+  else if (id === 'adj-next') state.adjectivePage = (state.adjectivePage + 1) % Math.ceil(ADJECTIVES.length / 5);
   else if (id === 'punct-next') state.punctuationPage = (state.punctuationPage + 1) % 4;
   else if (id === 'verb-next') {
     const index = VERBS.indexOf(state.verb);

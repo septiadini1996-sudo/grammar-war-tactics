@@ -1,4 +1,4 @@
-# GRAMMAR WAR - learn English by tactics: 72 words, 36 verbs, 48 sentences, 24 maps, 18 punctuation relics
+# GRAMMAR WAR - learn English by tactics: 72 words, 36 verbs, 48 sentences, 24 maps, 18 punctuation relics, 24 adjectives, 94 grammar rules, 6 lessons
 
 **The sentence is the weapon: word order decides who burns, so grammar is tactics.**
 
@@ -11,6 +11,14 @@ Play offline from `game/index.html` through any static server. No network reques
 [![make.fun](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
+
+## Catalogue
+
+72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics ·
+24 adjectives (four in each English order slot: opinion, size, age,
+color, material, purpose) · 94 named grammar rules scoring every
+sentence · 6 grammar lessons. The codex shows all seven catalogue
+pages in full; cover, menu and codex print the same counted line.
 
 ## What changed in the slim-top and main menu pass
 
@@ -25,13 +33,9 @@ Play offline from `game/index.html` through any static server. No network reques
   the full catalogue, PLAY or CONTINUE, CODEX, LEDGER, HOW TO PLAY
   with the grammar lesson, and the sound toggle. The game boots into
   the gameplay cover; the menu opens from the MENU button on it.
-- A visual-extreme finish lives in
-  `game/src/render/visual-extreme.js`: golden-hour light from one sun
-  in the upper right, raking light bands and dust motes, contour soil
-  with clover patches and foreground flecks, brass corner studs and a
-  lit gold trace on the trapezoid rim, panel corner jewellery and a
-  cinematic vignette. Figures, mechanics, catalogue and numbers are
-  untouched; the cover stays slim.
+- A visual-extreme finish lives in `game/src/render/visual-extreme.js`:
+  golden-hour light from one sun, contour soil, brass studs, a lit gold
+  rim trace and a cinematic vignette. The cover stays slim.
 
 ## What changed in the slim-side board and ground pass
 
@@ -70,7 +74,7 @@ Play offline from `game/index.html` through any static server. No network reques
 - Feel: sentence beams carry the verb across the board, damage bursts,
   floating HP numbers, screen shake, move trails, shield rings, victory
   banner, and layered sentence sounds.
-- Catalogue codex with five full pages: all 72 words, 36 verbs with effect
+- Catalogue codex with seven full pages: all 72 words, 36 verbs with effect
   and power, 48 sentences, 24 maps with terrain and foe counts, and 18
   punctuation relics with ink costs.
 - Six rotating hero squads and fifteen foe words, so maps field different

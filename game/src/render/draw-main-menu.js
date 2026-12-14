@@ -3,6 +3,7 @@
 // how-to-play lesson and the sound toggle. The boot frame stays the
 // gameplay cover; this menu opens from the MENU button on that cover.
 import { panel, text } from './draw-helpers.js';
+import { CATALOGUE_LINE } from '../data/catalogue-line.js';
 
 export const MAIN_MENU_ITEMS = [
   'PLAY',
@@ -28,7 +29,7 @@ export function drawMainMenu(ctx, state, addButton) {
   text(ctx, 'GRAMMAR WAR', 512, 104, 46, '#5b3413', 'center', 900);
   text(ctx, 'The sentence is the weapon: word order decides who burns,', 512, 140, 16.5, '#3867d6', 'center', 900);
   text(ctx, 'so grammar is tactics. Learn English by tactics.', 512, 162, 16.5, '#3867d6', 'center', 900);
-  text(ctx, '72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics', 512, 192, 15.5, '#2d2418', 'center', 900);
+  text(ctx, CATALOGUE_LINE, 512, 192, 12, '#2d2418', 'center', 900);
   text(ctx, 'Knight burns Bridge.  ≠  Bridge burns Knight.', 512, 222, 21, '#c0392b', 'center', 900);
   const playLabel = state.sentencesDone > 0 || state.turn > 1 ? 'CONTINUE' : 'PLAY';
   addButton(ctx, 'start', 372, 246, 280, 56, playLabel, true, '#20bf6b');
@@ -44,6 +45,6 @@ export function drawMainMenu(ctx, state, addButton) {
   } else {
     text(ctx, `Map ${state.mapIndex + 1}/24 · Turn ${state.turn} · Ink ${state.ink} · Score ${state.score}`, 512, 452, 16, '#7a5a35', 'center', 900);
     text(ctx, 'Subject acts. Object receives. Clear English hits harder.', 512, 482, 15, '#3867d6', 'center', 800);
-    text(ctx, 'Open the codex for every word, verb, sentence, map and relic.', 512, 508, 13.5, '#7a5a35', 'center', 700);
+    text(ctx, 'Open the codex: words, verbs, sentences, maps, relics, adjectives, rules.', 512, 508, 13.5, '#7a5a35', 'center', 700);
   }
 }
