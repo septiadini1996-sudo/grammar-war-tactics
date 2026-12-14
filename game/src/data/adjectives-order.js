@@ -1,5 +1,4 @@
-// Twenty-four adjectives, four in each English order slot. A sentence
-// may carry three; correct slot order scores, wrong order warns.
+// Twenty-four adjectives, four per English order slot.
 export const ADJECTIVES = [
   { word: 'Brave', slot: 1, label: 'opinion', bonus: 2 },
   { word: 'Lovely', slot: 1, label: 'opinion', bonus: 2 },

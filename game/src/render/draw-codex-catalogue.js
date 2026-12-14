@@ -72,7 +72,6 @@ function drawPunctuation(ctx) {
   });
 }
 function drawAdjectives(ctx) {
-  // Four per English order slot; slot and bonus differ per adjective.
   ADJECTIVES.forEach((adj, i) => {
     const x = 96 + (i % 6) * 139;
     const y = 414 + Math.floor(i / 6) * 36;
@@ -82,7 +81,6 @@ function drawAdjectives(ctx) {
   });
 }
 function drawRules(ctx) {
-  // All ninety-four named grammar rules that score every sentence.
   GRAMMAR_RULES.forEach((rule, i) => {
     const x = 96 + (i % 6) * 139;
     const y = 406 + Math.floor(i / 6) * 10.2;

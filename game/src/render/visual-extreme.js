@@ -1,9 +1,3 @@
-// Visual-extreme finish for Grammar War. This module touches only the
-// world around the figures: golden-hour light, soil richness, the wooden
-// board rim, panel jewellery and a cinematic frame finish. Units,
-// mechanics, catalogue and numbers are never drawn or changed here.
-// Everything is deterministic, so every screenshot of the same state
-// renders identically and the seeded game underneath stays untouched.
 
 export const VISUAL_EXTREME = {
   figuresTouched: false,
@@ -11,8 +5,6 @@ export const VISUAL_EXTREME = {
   coverStaysSlim: true,
 };
 
-// Small deterministic scatter: the same seed always lands in the same
-// place, so grass flecks and dust motes never flicker between frames.
 function scatter(seed) {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return value - Math.floor(value);
@@ -25,10 +17,6 @@ function ellipse(ctx, x, y, rx, ry, fill) {
   ctx.fill();
 }
 
-// Golden hour from one sun in the upper right: a warm bloom where the
-// light enters, long soft bands raking down-left across the soil, and
-// a cool counter-shade pooling in the opposite corner so the board
-// sits inside real air instead of on a flat green card.
 export function drawGoldenAtmosphere(ctx) {
   ctx.save();
   const bloom = ctx.createRadialGradient(1024, -40, 40, 1024, -40, 720);
@@ -69,10 +57,6 @@ export function drawGoldenAtmosphere(ctx) {
   ctx.restore();
 }
 
-// Soil richness under and around the board: mown contour arcs that
-// bend with the tilted camera, clover-dark patches, warm dry flecks
-// and tiny pale stones. Density grows toward the foreground, which is
-// what sells the ground plane without adding a single new object.
 export function drawGroundRichness(ctx) {
   ctx.save();
   for (let ring = 0; ring < 7; ring++) {
@@ -114,10 +98,6 @@ export function drawGroundRichness(ctx) {
   ctx.restore();
 }
 
-// Jewellery on the board itself: a lit inner gold line tracing the
-// trapezoid, glowing brass corner studs, a warm kiss of light on the
-// foreground rim, and sparse sparkles resting on the tiles. Drawn
-// after the rim and before the units, so figures stay untouched.
 export function drawBoardJewels(ctx) {
   ctx.save();
   const trace = [[176, 176], [848, 176], [884, 522], [140, 522]];
@@ -171,9 +151,6 @@ export function drawBoardJewels(ctx) {
   ctx.restore();
 }
 
-// Cinematic finish over the world, under the panels: edges fall into
-// soft shade, the top-right keeps its light leak, and a warm breath
-// along the foreground separates the board from the command strip.
 export function drawCinematicFinish(ctx) {
   ctx.save();
   const vignette = ctx.createRadialGradient(512, 300, 300, 512, 320, 760);
@@ -195,10 +172,6 @@ export function drawCinematicFinish(ctx) {
   ctx.restore();
 }
 
-// Panel jewellery for the battle cover: brass corner ticks on the top
-// strip, the PLAN banner and the command strip, a gold rule under the
-// title, and a soft halo behind COMMIT. No new text, no new buttons,
-// no extra density — only finish on surfaces that already exist.
 function cornerTicks(ctx, x, y, w, h) {
   const arm = 15;
   ctx.strokeStyle = 'rgba(185,132,44,.85)';

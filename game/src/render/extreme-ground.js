@@ -1,12 +1,8 @@
-// Extreme ground dressing: the camera looks down at a tilted field, so
-// every mark obeys perspective — small and pale near the horizon, large
-// and saturated in the foreground. One sun, top right, everywhere.
 function hash(n) {
   const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return v - Math.floor(v);
 }
 export function drawSoilBands(ctx) {
-  // Contour bands of worn earth sweeping under the board.
   const bands = [
     [512, 118, 560, 44, 'rgba(214,190,120,.20)'],
     [430, 300, 620, 66, 'rgba(96,150,66,.18)'],
@@ -19,7 +15,6 @@ export function drawSoilBands(ctx) {
     ctx.ellipse(x, y, rx, ry, -0.04, 0, Math.PI * 2);
     ctx.fill();
   }
-  // A dirt path curving in from the lower left toward the board.
   ctx.strokeStyle = 'rgba(222,200,140,.5)';
   ctx.lineCap = 'round';
   for (const [width, alpha] of [[46, 0.35], [30, 0.4], [16, 0.45]]) {
@@ -93,7 +88,6 @@ export function drawStonesAndBlooms(ctx) {
   }
 }
 export function drawSunRays(ctx) {
-  // Faint warm wedges from the top-right sun; atmosphere, not decoration.
   ctx.save();
   ctx.globalCompositeOperation = 'overlay';
   for (let i = 0; i < 5; i++) {
@@ -112,7 +106,6 @@ export function drawSunRays(ctx) {
   ctx.restore();
 }
 export function drawTileBevel(ctx, corners) {
-  // Light on the top edge, shade on the bottom: each tile reads carved.
   ctx.strokeStyle = 'rgba(255,252,230,.75)';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -141,9 +134,6 @@ export function drawSelectionAura(ctx, x, y, scale, color, now) {
   ctx.restore();
 }
 
-// --- Big ground pass: mown perspective stripes, twin dirt paths, -------
-// foreground tufts and a soft vignette. The field stays open soil; the
-// board is the only building on it.
 export function drawMowStripes(ctx) {
   ctx.save();
   for (let band = 0; band < 7; band++) {
