@@ -133,7 +133,7 @@ export function drawTileDetail(ctx, kind, x, y) {
 }
 export function drawUnitPlinth(ctx, unit, state) {
   const p = iso(unit.x, unit.y);
-  const scale = unitScale(unit.y) * 1.14;
+  const scale = unitScale(unit.y) * 1.28;
   const selected = unit.id === state.subjectId || unit.id === state.objectId;
   ctx.fillStyle = 'rgba(35,58,28,.34)';
   ctx.beginPath();
@@ -170,7 +170,7 @@ export function drawUnitPlinth(ctx, unit, state) {
 }
 export function drawUnitCelShade(ctx, unit) {
   const p = iso(unit.x, unit.y);
-  const scale = unitScale(unit.y) * 1.14;
+  const scale = unitScale(unit.y) * 1.28;
   const bob = Math.sin(Date.now() / 420 + unit.id) * 2;
   const y = p.y - 30 * scale + bob;
   ctx.save();
@@ -202,7 +202,9 @@ export function drawFx(ctx, state) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - t * 0.75);
     ctx.strokeStyle = beam.color;
-    ctx.lineWidth = 5;
+    ctx.shadowColor = beam.color;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 6.5;
     ctx.lineCap = 'round';
     ctx.setLineDash([12, 9]);
     ctx.lineDashOffset = -now / 18;

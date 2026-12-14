@@ -47,7 +47,7 @@ export function runSelftest() {
   check('forecast exists', !!state.forecast);
   const topWidth = boardPoint(8, 0).x - boardPoint(0, 0).x;
   const bottomWidth = boardPoint(8, 6).x - boardPoint(0, 6).x;
-  check('trapezoid board widens toward viewer', bottomWidth > topWidth + 180);
+  check('trapezoid board widens toward viewer', bottomWidth > topWidth + 150);
   check('upright grid columns stay ordered', tileCenter(1, 3).x < tileCenter(2, 3).x);
   const clicked = tileCenter(5, 4);
   const picked = tileAt(clicked.x, clicked.y);
@@ -77,5 +77,7 @@ export function runSelftest() {
   synergyState.subjectId = synergyState.units[2].id;
   synergyState.verb = VERBS.find((v) => v.verb === 'floods');
   check('element synergy scores', planSentence(synergyState).notes.includes('Element Synergy'));
+  check('command strip opens on verb palette', createState(0).panelTab === 'verbs');
+  check('board owns the frame width', bottomWidth > 640 && topWidth > 500);
   return checks;
 }

@@ -1,11 +1,13 @@
 export const COLS = 8;
 export const ROWS = 6;
+// Extreme layout: the board owns the middle of the frame. Slim roster on
+// the left, word card on the right, one command strip underneath.
 export const BOARD = {
-  centerX: 618,
-  topY: 188,
-  bottomY: 474,
-  topHalfWidth: 268,
-  bottomHalfWidth: 374,
+  centerX: 505,
+  topY: 194,
+  bottomY: 518,
+  topHalfWidth: 258,
+  bottomHalfWidth: 342,
 };
 
 export function boardPoint(gridX, gridY) {
@@ -39,7 +41,8 @@ export function tileCorners(x, y) {
 }
 
 export function unitScale(y) {
-  return 0.86 + (y / Math.max(1, ROWS - 1)) * 0.34;
+  // Foreground words stand tall; back rows stay readable, never tiny.
+  return 0.92 + (y / Math.max(1, ROWS - 1)) * 0.36;
 }
 
 export function distance(a, b) {

@@ -1,18 +1,23 @@
 import { BOARD, COLS, ROWS, boardPoint, iso, tileCorners, unitScale } from '../engine/board-geometry.js';
 import { tileKind } from '../engine/terrain-for-map.js';
 import { drawSunlight, drawPremiumRim, drawTileDetail, drawUnitPlinth, drawUnitCelShade, drawFx } from './premium-fx.js';
+import { drawSoilBands, drawGrassField, drawStonesAndBlooms, drawSunRays, drawTileBevel, drawSelectionAura } from './extreme-ground.js';
 import { shakeOffset } from '../engine/fx-events.js';
 
 const COLORS = {
-  meadow: ['#9ed67a', '#8bcb68'], forest: ['#6fbf73', '#5cab63'],
-  river: ['#7fd4f2', '#63c3e8'], hill: ['#d9c27a', '#c9ae62'], gate: ['#e8b07d', '#d99a63'],
+  meadow: ['#a8dc7e', '#8fca63'], forest: ['#67bd6e', '#4da55a'],
+  river: ['#8fdcf7', '#55b9e6'], hill: ['#e3cb84', '#cda95c'], gate: ['#efba86', '#dd9c5c'],
 };
 export function drawBoard(ctx, state) {
   const shake = shakeOffset(state);
   ctx.save();
   ctx.translate(shake.x, shake.y);
   drawGround(ctx);
+  drawSoilBands(ctx);
+  drawGrassField(ctx);
+  drawStonesAndBlooms(ctx);
   drawSunlight(ctx);
+  drawSunRays(ctx);
   drawBoardShadow(ctx);
   drawBoardBase(ctx);
   drawBoardRivets(ctx);
@@ -29,9 +34,10 @@ export function drawBoard(ctx, state) {
     ctx.closePath();
     ctx.fillStyle = pair[(x + y) % 2];
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.65)';
+    ctx.strokeStyle = 'rgba(70,110,52,.35)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    drawTileBevel(ctx, corners);
     if (subject && Math.abs(subject.x - x) + Math.abs(subject.y - y) <= subject.range && state.mode === 'sentence') {
       ctx.fillStyle = 'rgba(255,214,64,.28)';
       ctx.fill();
@@ -210,8 +216,11 @@ function drawRipple(ctx, x, y) {
 export function drawUnit(ctx, unit, state) {
   const p = iso(unit.x, unit.y);
   const selected = unit.id === state.subjectId || unit.id === state.objectId;
-  const scale = unitScale(unit.y) * 1.14;
-  ctx.fillStyle = 'rgba(40,60,30,.28)';
+  const scale = unitScale(unit.y) * 1.28;
+  if (selected) {
+    drawSelectionAura(ctx, p.x, p.y + 14 * scale, scale, unit.team === 'hero' ? 'rgba(255,211,42,.85)' : 'rgba(255,71,87,.8)', Date.now());
+  }
+  ctx.fillStyle = 'rgba(40,60,30,.32)';
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 18 * scale, 34 * scale, 11 * scale, 0, 0, Math.PI * 2); ctx.fill();
   if (selected) {
     ctx.strokeStyle = unit.team === 'hero' ? '#ffd32a' : '#ff4757';
@@ -224,20 +233,21 @@ export function drawUnit(ctx, unit, state) {
   ctx.translate(p.x, y);
   ctx.scale(scale, scale);
   drawClassSilhouette(ctx, unit, 0, 0);
-  ctx.font = '800 15px system-ui, sans-serif';
-  const w = ctx.measureText(unit.word).width + 16;
+  ctx.font = '900 16.5px system-ui, sans-serif';
+  const w = ctx.measureText(unit.word).width + 20;
   ctx.fillStyle = unit.team === 'hero' ? '#fff8e7' : '#2f3542';
   ctx.strokeStyle = '#263238'; ctx.lineWidth = 2;
-  const labelX = 0;
-  const labelY = unit.y === 0 ? 66 : -49;
-  ctx.beginPath(); ctx.roundRect(labelX - w / 2, labelY - 13, w, 24, 12); ctx.fill(); ctx.stroke();
+  const labelX = unit.word === 'Bridge' ? -48 : 0;
+  const labelY = unit.y <= 1 ? 68 : -54;
+  ctx.beginPath(); ctx.roundRect(labelX - w / 2, labelY - 14, w, 27, 13); ctx.fill(); ctx.stroke();
   ctx.fillStyle = unit.team === 'hero' ? '#2d2418' : '#fff';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(unit.word, labelX, labelY);
   ctx.restore();
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(p.x - 27 * scale, p.y + 24 * scale, 54 * scale, 7);
-  ctx.fillStyle = unit.team === 'hero' ? '#2ed573' : '#ff6b81';
-  ctx.fillRect(p.x - 27 * scale, p.y + 24 * scale, 54 * scale * unit.hp / unit.maxHp, 7);
+  ctx.beginPath(); ctx.roundRect(p.x - 30 * scale, p.y + 26 * scale, 60 * scale, 9, 4);
+  ctx.fillStyle = 'rgba(38,50,56,.55)'; ctx.fill();
+  ctx.beginPath(); ctx.roundRect(p.x - 28 * scale, p.y + 28 * scale, 56 * scale * Math.max(0, unit.hp / unit.maxHp), 5, 3);
+  ctx.fillStyle = unit.team === 'hero' ? '#2ed573' : '#ff6b81'; ctx.fill();
 }
 function drawHat(ctx, unit, x, y) {
   ctx.fillStyle = unit.team === 'hero' ? '#f7b731' : '#57606f';

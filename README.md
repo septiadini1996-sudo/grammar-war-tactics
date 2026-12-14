@@ -12,6 +12,17 @@ Play offline from `game/index.html` through any static server. No network reques
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
 
+## What changed in the extreme visual pass
+
+- Slim cover: one PLAN banner with the four voices, one enemy forecast,
+  and a single command strip that shows one palette at a time — VERBS,
+  ADJECTIVES or RELICS — beside a large MOVE and COMMIT. No button wall.
+- The trapezoid board owns the frame between a slim turn-order roster and
+  a word card that teaches the selected word's meaning.
+- Extreme ground: soil contour bands, a dirt path, perspective grass,
+  stones and blooms, sun rays from one top-right sun, carved tile bevels,
+  larger cel-shaded units on plinths with pulsing selection auras.
+
 ## What changed in the big polish
 
 - Premium trapezoid board on open ground: wooden rim, one sun, cel-shaded

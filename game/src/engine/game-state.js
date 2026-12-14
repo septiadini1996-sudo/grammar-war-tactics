@@ -43,7 +43,7 @@ export function createState(mapIndex = 0) {
     adjectives: [ADJECTIVES[0], ADJECTIVES[2], ADJECTIVES[6]],
     ownedPunctuation: ['.', '!', '?', ','],
     mode: 'sentence', voice: 'active', movedThisTurn: false,
-    adjectivePage: 0, punctuationPage: 0,
+    adjectivePage: 0, punctuationPage: 0, panelTab: 'verbs',
     message: 'The sentence is the weapon: word order decides who burns, so grammar is tactics.',
     sound: true, codexPage: 0, forecast: null, winner: null, fx: null, squad,
   };

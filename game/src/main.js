@@ -97,11 +97,12 @@ function handleButton(id) {
     state = createState((state.mapIndex + 1) % 24);
     Object.assign(state, carried);
     state.screen = 'battle';
-  } else if (id === 'adj-next') state.adjectivePage = (state.adjectivePage + 1) % 2;
-  else if (id === 'punct-next') state.punctuationPage = (state.punctuationPage + 1) % 3;
+  } else if (id.startsWith('tab:')) state.panelTab = id.slice(4);
+  else if (id === 'adj-next') state.adjectivePage = (state.adjectivePage + 1) % 3;
+  else if (id === 'punct-next') state.punctuationPage = (state.punctuationPage + 1) % 4;
   else if (id === 'verb-next') {
     const index = VERBS.indexOf(state.verb);
-    state.verb = VERBS[(index + 6) % VERBS.length];
+    state.verb = VERBS[(index + 5) % VERBS.length];
   } else if (id.startsWith('verb:')) state.verb = verbByName(id.slice(5));
   else if (id.startsWith('punct:')) state.punctuation = punctuationByMark(id.slice(6));
   else if (id.startsWith('adj:')) {
