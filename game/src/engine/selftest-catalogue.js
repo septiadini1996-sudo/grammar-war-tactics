@@ -9,6 +9,7 @@ import { executeSentence, moveSubject } from './execute-sentence.js';
 import { ADJECTIVES } from '../data/adjectives-order.js';
 import { boardPoint, tileAt, tileCenter } from './board-geometry.js';
 import { COVER_LAYOUT } from '../render/draw-screens.js';
+import { MAIN_MENU_ITEMS } from '../render/draw-main-menu.js';
 
 export function runSelftest() {
   const checks = [];
@@ -82,5 +83,9 @@ export function runSelftest() {
   check('board owns the frame width', bottomWidth > 700 && topWidth > 530);
   check('side panels stay slim', COVER_LAYOUT.rosterWidth <= 118 && COVER_LAYOUT.wordCardWidth <= 130);
   check('word card stays small', COVER_LAYOUT.wordCardHeight <= 200);
+  check('top strip stays one thin line', COVER_LAYOUT.topStripHeight <= 36);
+  check('forecast lives inside plan banner', COVER_LAYOUT.forecastInPlan === true);
+  check('main menu is complete', ['PLAY', 'CODEX', 'LEDGER', 'HOW TO PLAY', 'SOUND']
+    .every((item) => MAIN_MENU_ITEMS.includes(item)));
   return checks;
 }

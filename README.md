@@ -12,6 +12,20 @@ Play offline from `game/index.html` through any static server. No network reques
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
 
+## What changed in the slim-top and main menu pass
+
+- The three stacked rows above the board are gone. One thin strip now
+  carries the small title plus the full catalogue and the run numbers
+  (Map, Turn, Ink, Score) on a single line.
+- The enemy forecast no longer owns a separate panel: it rides inside
+  the dominant PLAN banner as a small dark pill, beside the sentence,
+  its inversion and the damage pill.
+- A complete main menu lives in its own module,
+  `game/src/render/draw-main-menu.js`: title, the inversion stakes,
+  the full catalogue, PLAY or CONTINUE, CODEX, LEDGER, HOW TO PLAY
+  with the grammar lesson, and the sound toggle. The game boots into
+  the gameplay cover; the menu opens from the MENU button on it.
+
 ## What changed in the slim-side board and ground pass
 
 - Side panels cut down: a thin turn-order strip on the left, one small

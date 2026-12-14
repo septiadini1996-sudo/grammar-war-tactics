@@ -13,6 +13,9 @@ const canvas = document.getElementById('game');
 const status = document.getElementById('status');
 const ctx = canvas.getContext('2d');
 let state = createState(0);
+// Boot straight into the gameplay cover; the complete main menu opens
+// from the MENU button on that cover.
+state.screen = 'battle';
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 if (params.get('selftest') === '1') {
@@ -80,6 +83,8 @@ function pointer(event) {
 function handleButton(id) {
   playTone(state.sound, id === 'commit' ? 720 : 520);
   if (id === 'start' || id === 'battle') state.screen = 'battle';
+  else if (id === 'menu') state.screen = 'menu';
+  else if (id === 'help') state.showHelp = !state.showHelp;
   else if (id === 'codex') state.screen = 'codex';
   else if (id === 'ledger') state.screen = 'ledger';
   else if (id === 'sound') state.sound = !state.sound;

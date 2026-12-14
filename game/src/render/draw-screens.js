@@ -12,6 +12,7 @@ import { LESSON_SCORE } from '../lessons/lesson-sentence-score.js';
 import { LESSON_FORECAST } from '../lessons/lesson-forecast.js';
 import { drawCataloguePage } from './draw-codex-catalogue.js';
 import { drawVictoryBanner } from './premium-fx.js';
+import { drawMainMenu } from './draw-main-menu.js';
 
 export const UI = { buttons: [] };
 function addButton(ctx, id, x, y, w, h, label, active, color) {
@@ -22,76 +23,71 @@ export function draw(ctx, state) {
   UI.buttons = [];
   drawBoard(ctx, state);
   drawTop(ctx, state);
-  if (state.screen === 'menu') return drawMenu(ctx, state);
+  if (state.screen === 'menu') return drawMainMenu(ctx, state, addButton);
   if (state.screen === 'codex') return drawCodex(ctx, state);
   if (state.screen === 'ledger') return drawLedger(ctx, state);
   drawBattle(ctx, state);
   drawVictoryBanner(ctx, state);
 }
-export const COVER_LAYOUT = { rosterWidth: 118, wordCardWidth: 130, wordCardHeight: 196 };
+export const COVER_LAYOUT = {
+  rosterWidth: 118,
+  wordCardWidth: 130,
+  wordCardHeight: 196,
+  topStripHeight: 34,
+  forecastInPlan: true,
+};
 function drawTop(ctx, state) {
-  panel(ctx, 14, 10, 996, 62);
-  text(ctx, 'GRAMMAR WAR', 32, 31, 30, '#5b3413', 'left', 900);
-  text(ctx, 'The sentence is the weapon: grammar is tactics.', 32, 56, 13.5, '#7a5a35', 'left', 800);
-  text(ctx, '72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics', 546, 31, 14.5, '#3867d6', 'center', 900);
-  text(ctx, 'learn English by tactics', 546, 56, 13.5, '#7a5a35', 'center', 800);
-  text(ctx, `Map ${state.mapIndex + 1}/24 · Turn ${state.turn}`, 992, 31, 21, '#2d2418', 'right', 900);
-  text(ctx, `Ink ${state.ink} · Score ${state.score}`, 992, 56, 15.5, '#7a5a35', 'right', 800);
+  // One thin strip only: small title, then the catalogue and the run
+  // numbers sharing a single line. No second row above the board.
+  panel(ctx, 14, 8, 996, COVER_LAYOUT.topStripHeight);
+  text(ctx, 'GRAMMAR WAR', 28, 25, 19, '#5b3413', 'left', 900);
+  const stats = '72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics'
+    + `  |  Map ${state.mapIndex + 1}/24 · Turn ${state.turn} · Ink ${state.ink} · Score ${state.score}`;
+  text(ctx, stats, 994, 25, 12.5, '#3867d6', 'right', 900);
 }
-function drawMenu(ctx, state) {
-  panel(ctx, 252, 122, 520, 376, 'rgba(255,248,231,.97)');
-  text(ctx, 'Words are units.', 512, 176, 42, '#5b3413', 'center', 900);
-  text(ctx, 'Word order decides who burns, so grammar is tactics.', 512, 218, 19, '#3867d6', 'center', 900);
-  text(ctx, 'Knight burns Bridge.  ≠  Bridge burns Knight.', 512, 260, 22, '#c0392b', 'center', 900);
-  text(ctx, '72 words · 36 verbs · 48 sentences', 512, 304, 21, '#2d2418', 'center', 800);
-  text(ctx, '24 maps · 18 punctuation relics', 512, 336, 21, '#2d2418', 'center', 800);
-  text(ctx, 'Subject + Verb + Object. Clear English hits harder.', 512, 374, 17, '#7a5a35', 'center', 700);
-  addButton(ctx, 'start', 372, 400, 280, 54, 'START BATTLE', true, '#20bf6b');
-  addButton(ctx, 'codex', 372, 464, 132, 40, 'CODEX', false);
-  addButton(ctx, 'sound', 520, 464, 132, 40, state.sound ? 'SOUND ON' : 'SOUND OFF', false);
-}
-// The battle frame, extreme-slim: one PLAN banner, one forecast, one
-// command strip. The strip shows a single palette at a time — verbs,
-// adjectives or relics — so the board, not the buttons, owns the cover.
+// The battle frame, top-slim: one thin strip, one dominant PLAN banner
+// carrying the enemy forecast as a small pill, one command strip. The
+// strip shows a single palette at a time — verbs, adjectives or relics —
+// so the board, not the buttons, owns the cover.
 function drawBattle(ctx, state) {
   const plan = planSentence(state);
   drawRoster(ctx, state);
   drawWordCard(ctx, state);
   drawPlanBanner(ctx, state, plan);
-  drawForecast(ctx, state);
   drawCommandStrip(ctx, state, plan);
 }
 function drawPlanBanner(ctx, state, plan) {
-  panel(ctx, 144, 80, 544, 104, 'rgba(255,248,231,.98)');
-  text(ctx, plan ? 'PLAN · ' + plan.structure : 'PLAN · Subject + Verb + Object', 416, 97, 14, '#3867d6', 'center', 900);
+  panel(ctx, 144, 50, 866, 104, 'rgba(255,248,231,.98)');
+  text(ctx, plan ? 'PLAN · ' + plan.structure : 'PLAN · Subject + Verb + Object', 416, 67, 14, '#3867d6', 'center', 900);
   const sentence = plan ? plan.sentence : 'Choose subject, verb, object';
-  text(ctx, sentence, 372, 124, sentence.length > 30 ? 19.5 : 28, '#2d2418', 'center', 900);
+  text(ctx, sentence, 372, 94, sentence.length > 30 ? 19.5 : 28, '#2d2418', 'center', 900);
   if (plan) {
-    roundRect(ctx, 604, 108, 72, 36, 18);
+    roundRect(ctx, 604, 78, 72, 36, 18);
     ctx.fillStyle = plan.inRange ? '#eb3b5a' : '#95a5a6';
     ctx.fill();
     ctx.strokeStyle = 'rgba(38,50,56,.5)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    text(ctx, plan.inRange ? `-${plan.damage}` : 'FAR', 640, 126, 20, '#ffffff', 'center', 900);
+    text(ctx, plan.inRange ? `-${plan.damage}` : 'FAR', 640, 96, 20, '#ffffff', 'center', 900);
   }
   const detail = plan ? `Score ${plan.score}/100 · Ink ${plan.inkCost} · Invert: ${plan.inversion}` : '';
-  text(ctx, detail, 416, 148, 14.5, plan && plan.ordered ? '#218c74' : '#c0392b', 'center', 900);
+  text(ctx, detail, 416, 118, 14.5, plan && plan.ordered ? '#218c74' : '#c0392b', 'center', 900);
   const voices = [['active', 'ACTIVE'], ['inversion', 'INVERT'], ['passive', 'PASSIVE'], ['negation', 'NOT']];
   voices.forEach(([voice, label], index) => {
-    addButton(ctx, `voice:${voice}`, 156 + index * 132, 156, 124, 24, label, state.voice === voice, '#8854d0');
+    addButton(ctx, `voice:${voice}`, 156 + index * 132, 126, 124, 24, label, state.voice === voice, '#8854d0');
   });
+  drawForecastPill(ctx, state);
 }
-function drawForecast(ctx, state) {
+function drawForecastPill(ctx, state) {
   if (!state.forecast) return;
-  panel(ctx, 700, 80, 310, 82, 'rgba(47,53,66,.95)');
-  text(ctx, 'ENEMY FORECAST · NEXT TURN', 855, 97, 12.5, '#ffd32a', 'center', 900);
-  text(ctx, state.forecast.sentence, 832, 128, 21, '#ffffff', 'center', 900);
-  roundRect(ctx, 944, 112, 54, 34, 17);
-  ctx.fillStyle = '#eb3b5a';
+  roundRect(ctx, 716, 72, 278, 56, 28);
+  ctx.fillStyle = 'rgba(47,53,66,.96)';
   ctx.fill();
-  text(ctx, `-${state.forecast.damage}`, 971, 129, 19, '#ffffff', 'center', 900);
-  text(ctx, 'Reverse it to answer.', 855, 151, 12.5, '#dfe6e9', 'center', 800);
+  ctx.strokeStyle = 'rgba(255,211,42,.65)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  text(ctx, 'ENEMY FORECAST · NEXT TURN', 855, 86, 10.5, '#ffd32a', 'center', 900);
+  text(ctx, `${state.forecast.sentence}  -${state.forecast.damage}`, 855, 108, 16.5, '#ffffff', 'center', 900);
 }
 function drawCommandStrip(ctx, state, plan) {
   panel(ctx, 14, 536, 996, 92, 'rgba(255,248,231,.98)');
@@ -136,10 +132,10 @@ function drawRoster(ctx, state) {
   const roster = state.units.filter((u) => u.alive);
   const rowHeight = Math.min(34, Math.floor(414 / Math.max(1, roster.length)));
   const rosterHeight = Math.min(446, 62 + roster.length * rowHeight);
-  panel(ctx, 14, 80, COVER_LAYOUT.rosterWidth, rosterHeight, 'rgba(255,248,231,.92)');
-  text(ctx, 'TURN ORDER', 73, 98, 12, '#7a5a35', 'center', 900);
+  panel(ctx, 14, 50, COVER_LAYOUT.rosterWidth, rosterHeight, 'rgba(255,248,231,.92)');
+  text(ctx, 'TURN ORDER', 73, 68, 12, '#7a5a35', 'center', 900);
   roster.forEach((unit, i) => {
-    const y = 126 + i * rowHeight;
+    const y = 96 + i * rowHeight;
     const active = unit.id === state.subjectId || unit.id === state.objectId;
     if (active) {
       roundRect(ctx, 21, y - 13, 104, 27, 10);
@@ -210,6 +206,7 @@ function drawWordCard(ctx, state) {
   if (object) text(ctx, `→ ${object.word} ${object.hp}/${object.maxHp}`, cardX + 65, cardY + 183, 12.5, '#c0392b', 'center', 900);
   addButton(ctx, 'codex', cardX, cardY + 206, 62, 32, 'CODEX', false);
   addButton(ctx, 'ledger', cardX + 68, cardY + 206, 62, 32, 'LEDGER', false);
+  addButton(ctx, 'menu', cardX, cardY + 244, 130, 32, 'MENU', false, '#8854d0');
   if (state.message && state.message.includes('Wrong')) {
     panel(ctx, 285, 492, 440, 30, 'rgba(255,234,167,.97)');
     text(ctx, state.message, 505, 507, 13, '#8a4b08', 'center', 900);
