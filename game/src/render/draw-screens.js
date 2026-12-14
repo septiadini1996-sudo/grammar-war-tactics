@@ -92,7 +92,10 @@ function drawBattle(ctx, state) {
   const moveLabel = state.mode === 'move' ? 'MOVING' : 'MOVE';
   addButton(ctx, 'move', 760, 586, 104, 28, moveLabel, state.mode === 'move', '#20bf6b');
   addButton(ctx, 'commit', 875, 586, 113, 28, 'COMMIT', true, '#eb3b5a');
-  text(ctx, state.message, 618, 488, 14, '#3a2d1d', 'center', 800);
+  ctx.font = '800 14px system-ui, sans-serif';
+  const messageWidth = Math.min(620, ctx.measureText(state.message).width + 28);
+  panel(ctx, 618 - messageWidth / 2, 472, messageWidth, 22, 'rgba(255,248,231,.96)');
+  text(ctx, state.message, 618, 483, 14, '#3a2d1d', 'center', 800);
   if (state.forecast) {
     panel(ctx, 706, 87, 300, 64, 'rgba(47,53,66,.92)');
     text(ctx, 'FORECAST', 856, 105, 13, '#ffd32a', 'center', 900);

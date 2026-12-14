@@ -6,23 +6,8 @@ const COLORS = {
   river: ['#7fd4f2', '#63c3e8'], hill: ['#d9c27a', '#c9ae62'], gate: ['#e8b07d', '#d99a63'],
 };
 export function drawBoard(ctx, state) {
-  const grad = ctx.createLinearGradient(0, 0, 0, 640);
-  grad.addColorStop(0, '#bfe9ff');
-  grad.addColorStop(0.42, '#eef8d2');
-  grad.addColorStop(1, '#9fd47c');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 640);
-  const sun = ctx.createRadialGradient(512, 118, 8, 512, 118, 240);
-  sun.addColorStop(0, 'rgba(255,244,170,.95)');
-  sun.addColorStop(0.35, 'rgba(255,230,140,.38)');
-  sun.addColorStop(1, 'rgba(255,230,140,0)');
-  ctx.fillStyle = sun;
-  ctx.fillRect(220, 0, 584, 360);
-  ctx.fillStyle = 'rgba(255,255,255,.62)';
-  for (const [x, y, r] of [[120, 70, 42], [880, 62, 52], [760, 105, 34]]) {
-    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.38, 0, 0, Math.PI * 2); ctx.fill();
-  }
-  drawFarShore(ctx);
+  drawGround(ctx);
+  drawBoardShadow(ctx);
   drawBoardBase(ctx);
   drawBoardRivets(ctx);
   drawBoardCoordinates(ctx);
@@ -52,22 +37,90 @@ export function drawBoard(ctx, state) {
   const sorted = state.units.filter((u) => u.alive).slice().sort((a, b) => a.y - b.y || a.x - b.x);
   for (const unit of sorted) drawUnit(ctx, unit, state);
 }
-function drawFarShore(ctx) {
-  ctx.fillStyle = 'rgba(91,145,105,.42)';
-  ctx.beginPath();
-  ctx.moveTo(0, 252);
-  ctx.quadraticCurveTo(180, 178, 360, 238);
-  ctx.quadraticCurveTo(560, 292, 760, 214);
-  ctx.quadraticCurveTo(910, 164, 1024, 226);
-  ctx.lineTo(1024, 330); ctx.lineTo(0, 330); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(54,105,76,.55)';
-  for (let i = 0; i < 22; i++) {
-    const x = 24 + i * 47;
-    const y = 238 + Math.sin(i * 1.7) * 18;
+function drawGround(ctx) {
+  const earth = ctx.createLinearGradient(0, 0, 0, 640);
+  earth.addColorStop(0, '#b7d977');
+  earth.addColorStop(0.48, '#9ccb67');
+  earth.addColorStop(1, '#79ad4e');
+  ctx.fillStyle = earth;
+  ctx.fillRect(0, 0, 1024, 640);
+  const patches = [
+    [84, 92, 150, 34, 'rgba(226,205,139,.34)'],
+    [842, 76, 170, 38, 'rgba(126,176,82,.42)'],
+    [112, 512, 190, 42, 'rgba(105,158,72,.38)'],
+    [850, 528, 180, 44, 'rgba(232,211,146,.30)'],
+    [512, 58, 250, 30, 'rgba(255,240,170,.20)'],
+    [512, 596, 340, 42, 'rgba(73,122,52,.24)'],
+  ];
+  for (const [x, y, rx, ry, color] of patches) {
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.moveTo(x, y - 34); ctx.lineTo(x + 13, y + 8); ctx.lineTo(x - 13, y + 8);
-    ctx.closePath(); ctx.fill();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
+  ctx.lineCap = 'round';
+  for (let row = 0; row < 9; row++) {
+    const y = 42 + row * 72;
+    const squash = 0.32 + row * 0.035;
+    for (let i = 0; i < 34; i++) {
+      const seed = Math.sin((row + 3) * 19.7 + i * 7.31);
+      const x = 18 + i * 30 + seed * 9;
+      const lift = 5 + row * 0.8 + Math.abs(seed) * 4;
+      ctx.strokeStyle = i % 5 === 0 ? 'rgba(236,220,151,.55)' : 'rgba(62,119,48,.42)';
+      ctx.lineWidth = 1.4 + row * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(x, y + lift * squash);
+      ctx.quadraticCurveTo(x + seed * 4, y - lift * 0.45, x + seed * 7, y - lift);
+      ctx.stroke();
+    }
+  }
+  const pebbles = [
+    [54, 164, 8], [150, 438, 10], [902, 176, 9], [944, 452, 12],
+    [244, 82, 6], [742, 104, 7], [70, 332, 7], [964, 322, 8],
+  ];
+  for (const [x, y, r] of pebbles) {
+    ctx.fillStyle = 'rgba(92,82,62,.34)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + r * 0.45, r * 1.25, r * 0.48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#cbbd96';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * 0.62, -0.18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const flowers = [
+    [92, 252, '#fff3f6'], [176, 132, '#ffe08a'], [888, 258, '#ffd6e8'],
+    [930, 118, '#ffffff'], [118, 470, '#ffe08a'], [902, 486, '#fff3f6'],
+  ];
+  for (const [x, y, color] of flowers) {
+    ctx.fillStyle = color;
+    for (let petal = 0; petal < 5; petal++) {
+      const angle = petal * Math.PI * 0.4;
+      ctx.beginPath();
+      ctx.ellipse(x + Math.cos(angle) * 5, y + Math.sin(angle) * 3, 4, 2.6, angle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#e6a817';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 3, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+function drawBoardShadow(ctx) {
+  const rim = 22;
+  const topY = BOARD.topY - 4;
+  const bottomY = BOARD.bottomY + 30;
+  const shadow = ctx.createLinearGradient(0, topY, 0, bottomY);
+  shadow.addColorStop(0, 'rgba(45,74,35,.16)');
+  shadow.addColorStop(1, 'rgba(35,63,28,.38)');
+  ctx.fillStyle = shadow;
+  ctx.beginPath();
+  ctx.moveTo(BOARD.centerX - BOARD.topHalfWidth - rim, topY);
+  ctx.lineTo(BOARD.centerX + BOARD.topHalfWidth + rim, topY);
+  ctx.lineTo(BOARD.centerX + BOARD.bottomHalfWidth + rim + 10, bottomY);
+  ctx.lineTo(BOARD.centerX - BOARD.bottomHalfWidth - rim + 10, bottomY);
+  ctx.closePath();
+  ctx.fill();
 }
 function drawBoardBase(ctx) {
   const rim = 14;
