@@ -20,63 +20,20 @@ color, material, purpose) · 94 named grammar rules scoring every
 sentence · 6 grammar lessons. The codex shows all seven catalogue
 pages in full; cover, menu and codex print the same counted line.
 
-## What changed in the slim-top and main menu pass
+## Presentation
 
-- The three stacked rows above the board are gone. One thin strip now
-  carries the small title plus the full catalogue and the run numbers
-  (Map, Turn, Ink, Score) on a single line.
-- The enemy forecast no longer owns a separate panel: it rides inside
-  the dominant PLAN banner as a small dark pill, beside the sentence,
-  its inversion and the damage pill.
-- A complete main menu lives in its own module,
-  `game/src/render/draw-main-menu.js`: title, the inversion stakes,
-  the full catalogue, PLAY or CONTINUE, CODEX, LEDGER, HOW TO PLAY
-  with the grammar lesson, and the sound toggle. The game boots into
-  the gameplay cover; the menu opens from the MENU button on it.
-- A visual-extreme finish lives in `game/src/render/visual-extreme.js`:
-  golden-hour light from one sun, contour soil, brass studs, a lit gold
-  rim trace and a cinematic vignette. The cover stays slim.
+One thin top strip carries title, catalogue and run numbers. The PLAN
+banner holds the sentence, its inversion, the damage pill, the four
+voices and the enemy forecast. A complete main menu lives in
+`game/src/render/draw-main-menu.js`; the game boots into the gameplay
+cover and the menu opens from its MENU button.
 
-## What changed in the slim-side board and ground pass
+The trapezoid board sits on open soil under one sun: thick wooden rim,
+gold inlay, engraved coordinates, cel-shaded word units on team plinths,
+detailed terrain tiles and a long soft shadow. Feel comes from sentence
+beams, damage bursts, floating HP numbers, screen shake, move trails,
+shield rings, a victory banner and layered sentence sounds.
 
-- Side panels cut down: a thin turn-order strip on the left, one small
-  word card on the right with meaning, HP, move, range, power and target,
-  small CODEX and LEDGER buttons, and the full catalogue in one line
-  across the top strip. Open soil shows around both panels.
-- The trapezoid board grew wider and heavier: thick wooden rim with
-  grain, plank seams, double gold inlay, brass corner studs, engraved
-  coordinates on every rim, a dark board face dropping to the soil, and
-  a long soft shadow thrown down-left from the top-right sun.
-- Tiles shade from sunlit corner to shaded corner with carved bevels and
-  a clean grid, so terrain reads at thumbnail size.
-- The ground is a full perspective field: mown contour stripes, three
-  dirt paths meeting the board, hundreds of grass blades and foreground
-  tufts that grow toward the viewer, stones and blooms with shadows,
-  sun glow and a soft vignette. Negative soil stays clean around the
-  board so the words own the frame.
-
-## What changed in the extreme visual pass
-
-- Slim cover: one PLAN banner with the four voices, one enemy forecast,
-  and a single command strip that shows one palette at a time — VERBS,
-  ADJECTIVES or RELICS — beside a large MOVE and COMMIT. No button wall.
-- The trapezoid board owns the frame between a slim turn-order roster and
-  a word card that teaches the selected word's meaning.
-- Extreme ground: soil contour bands, a dirt path, perspective grass,
-  stones and blooms, sun rays from one top-right sun, carved tile bevels,
-  larger cel-shaded units on plinths with pulsing selection auras.
-
-## What changed in the big polish
-
-- Premium trapezoid board on open ground: wooden rim, one sun, cel-shaded
-  units standing on team plinths, detailed meadow, forest, river, hill and
-  gate tiles.
-- Feel: sentence beams carry the verb across the board, damage bursts,
-  floating HP numbers, screen shake, move trails, shield rings, victory
-  banner, and layered sentence sounds.
-- Catalogue codex with seven full pages: all 72 words, 36 verbs with effect
-  and power, 48 sentences, 24 maps with terrain and foe counts, and 18
-  punctuation relics with ink costs.
-- Six rotating hero squads and fifteen foe words, so maps field different
-  armies; six synergy rules reward element, home terrain, textbook order,
-  bold wordplay, comebacks and ink economy.
+Six rotating hero squads and fifteen foe words field different armies
+per map; six synergy rules reward element, home terrain, textbook
+order, bold wordplay, comebacks and ink economy.
