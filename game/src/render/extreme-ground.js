@@ -140,3 +140,104 @@ export function drawSelectionAura(ctx, x, y, scale, color, now) {
   ctx.fill();
   ctx.restore();
 }
+
+// --- Big ground pass: mown perspective stripes, twin dirt paths, -------
+// foreground tufts and a soft vignette. The field stays open soil; the
+// board is the only building on it.
+export function drawMowStripes(ctx) {
+  ctx.save();
+  for (let band = 0; band < 7; band++) {
+    const topY = band * 96 - 30;
+    const sway = band % 2 === 0 ? 46 : -46;
+    ctx.fillStyle = band % 2 === 0 ? 'rgba(255,244,190,.10)' : 'rgba(52,102,40,.10)';
+    ctx.beginPath();
+    ctx.moveTo(-40, topY);
+    ctx.quadraticCurveTo(512 + sway, topY + 34, 1064, topY + 6);
+    ctx.lineTo(1064, topY + 58);
+    ctx.quadraticCurveTo(512 - sway, topY + 88, -40, topY + 52);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+export function drawDirtPaths(ctx) {
+  const paths = [
+    [[-30, 668], [150, 574], [268, 520]],
+    [[1054, 668], [874, 574], [756, 520]],
+    [[512, 668], [500, 596], [505, 534]],
+  ];
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const [[x0, y0], [x1, y1], [x2, y2]] of paths) {
+    for (const [width, style] of [[54, 'rgba(216,192,132,.30)'], [36, 'rgba(228,206,150,.38)'], [18, 'rgba(240,222,172,.42)']]) {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(x1, y1, x2, y2);
+      ctx.stroke();
+    }
+    for (let step = 0; step < 9; step++) {
+      const t = step / 8;
+      const px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
+      const py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
+      const r = 3 + t * 5;
+      ctx.fillStyle = 'rgba(150,122,76,.35)';
+      ctx.beginPath();
+      ctx.ellipse(px + (step % 2 ? r : -r), py, r, r * 0.45, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+export function drawForegroundTufts(ctx) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 130; i++) {
+    const depth = Math.pow(hash(i * 29 + 4), 1.6);
+    const y = 330 + depth * 300;
+    const x = hash(i * 31 + 7) * 1024;
+    const lift = 10 + depth * 26;
+    const spread = 4 + depth * 9;
+    for (let blade = -2; blade <= 2; blade++) {
+      ctx.strokeStyle = blade === 0 ? 'rgba(244,230,168,.65)' : 'rgba(48,104,40,.55)';
+      ctx.lineWidth = 1.6 + depth * 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x + blade * spread * 0.5, y);
+      ctx.quadraticCurveTo(
+        x + blade * spread * 0.8, y - lift * 0.62,
+        x + blade * spread * 1.25, y - lift,
+      );
+      ctx.stroke();
+    }
+    if (i % 9 === 0) {
+      ctx.fillStyle = 'rgba(70,84,52,.32)';
+      ctx.beginPath();
+      ctx.ellipse(x - 7, y + 3, 13 + depth * 12, 4 + depth * 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c9b98f';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 9 + depth * 10, 6 + depth * 6, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,248,220,.8)';
+      ctx.beginPath();
+      ctx.ellipse(x + 3, y - 3, 4 + depth * 4, 2 + depth * 2, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+export function drawGroundVignette(ctx) {
+  const shade = ctx.createRadialGradient(512, 300, 330, 512, 330, 780);
+  shade.addColorStop(0, 'rgba(30,58,26,0)');
+  shade.addColorStop(0.78, 'rgba(30,58,26,.05)');
+  shade.addColorStop(1, 'rgba(24,48,22,.30)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, 1024, 640);
+  const sun = ctx.createRadialGradient(986, 18, 8, 986, 18, 300);
+  sun.addColorStop(0, 'rgba(255,240,180,.55)');
+  sun.addColorStop(0.35, 'rgba(255,230,160,.18)');
+  sun.addColorStop(1, 'rgba(255,230,160,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(660, 0, 364, 330);
+}

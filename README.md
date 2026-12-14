@@ -12,6 +12,24 @@ Play offline from `game/index.html` through any static server. No network reques
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/septiadini1996-sudo/grammar-war-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
 
+## What changed in the slim-side board and ground pass
+
+- Side panels cut down: a thin turn-order strip on the left, one small
+  word card on the right with meaning, HP, move, range, power and target,
+  small CODEX and LEDGER buttons, and the full catalogue in one line
+  across the top strip. Open soil shows around both panels.
+- The trapezoid board grew wider and heavier: thick wooden rim with
+  grain, plank seams, double gold inlay, brass corner studs, engraved
+  coordinates on every rim, a dark board face dropping to the soil, and
+  a long soft shadow thrown down-left from the top-right sun.
+- Tiles shade from sunlit corner to shaded corner with carved bevels and
+  a clean grid, so terrain reads at thumbnail size.
+- The ground is a full perspective field: mown contour stripes, three
+  dirt paths meeting the board, hundreds of grass blades and foreground
+  tufts that grow toward the viewer, stones and blooms with shadows,
+  sun glow and a soft vignette. Negative soil stays clean around the
+  board so the words own the frame.
+
 ## What changed in the extreme visual pass
 
 - Slim cover: one PLAN banner with the four voices, one enemy forecast,

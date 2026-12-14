@@ -8,6 +8,7 @@ import { planSentence, adjectiveOrdered } from './sentence-plan.js';
 import { executeSentence, moveSubject } from './execute-sentence.js';
 import { ADJECTIVES } from '../data/adjectives-order.js';
 import { boardPoint, tileAt, tileCenter } from './board-geometry.js';
+import { COVER_LAYOUT } from '../render/draw-screens.js';
 
 export function runSelftest() {
   const checks = [];
@@ -78,6 +79,8 @@ export function runSelftest() {
   synergyState.verb = VERBS.find((v) => v.verb === 'floods');
   check('element synergy scores', planSentence(synergyState).notes.includes('Element Synergy'));
   check('command strip opens on verb palette', createState(0).panelTab === 'verbs');
-  check('board owns the frame width', bottomWidth > 640 && topWidth > 500);
+  check('board owns the frame width', bottomWidth > 700 && topWidth > 530);
+  check('side panels stay slim', COVER_LAYOUT.rosterWidth <= 118 && COVER_LAYOUT.wordCardWidth <= 130);
+  check('word card stays small', COVER_LAYOUT.wordCardHeight <= 200);
   return checks;
 }

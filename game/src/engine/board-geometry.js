@@ -1,13 +1,14 @@
 export const COLS = 8;
 export const ROWS = 6;
-// Extreme layout: the board owns the middle of the frame. Slim roster on
-// the left, word card on the right, one command strip underneath.
+// Slim-side layout: the trapezoid board owns the frame. A thin roster
+// strip on the left, one small word card on the right, open soil around
+// both, and a single command strip underneath.
 export const BOARD = {
   centerX: 505,
-  topY: 194,
-  bottomY: 518,
-  topHalfWidth: 258,
-  bottomHalfWidth: 342,
+  topY: 192,
+  bottomY: 520,
+  topHalfWidth: 270,
+  bottomHalfWidth: 354,
 };
 
 export function boardPoint(gridX, gridY) {

@@ -1,7 +1,7 @@
 import { BOARD, COLS, ROWS, boardPoint, iso, tileCorners, unitScale } from '../engine/board-geometry.js';
 import { tileKind } from '../engine/terrain-for-map.js';
 import { drawSunlight, drawPremiumRim, drawTileDetail, drawUnitPlinth, drawUnitCelShade, drawFx } from './premium-fx.js';
-import { drawSoilBands, drawGrassField, drawStonesAndBlooms, drawSunRays, drawTileBevel, drawSelectionAura } from './extreme-ground.js';
+import { drawSoilBands, drawGrassField, drawStonesAndBlooms, drawSunRays, drawTileBevel, drawSelectionAura, drawMowStripes, drawDirtPaths, drawForegroundTufts, drawGroundVignette } from './extreme-ground.js';
 import { shakeOffset } from '../engine/fx-events.js';
 
 const COLORS = {
@@ -13,9 +13,12 @@ export function drawBoard(ctx, state) {
   ctx.save();
   ctx.translate(shake.x, shake.y);
   drawGround(ctx);
+  drawMowStripes(ctx);
   drawSoilBands(ctx);
+  drawDirtPaths(ctx);
   drawGrassField(ctx);
   drawStonesAndBlooms(ctx);
+  drawForegroundTufts(ctx);
   drawSunlight(ctx);
   drawSunRays(ctx);
   drawBoardShadow(ctx);
@@ -32,10 +35,13 @@ export function drawBoard(ctx, state) {
     ctx.moveTo(corners[0].x, corners[0].y);
     for (const corner of corners.slice(1)) ctx.lineTo(corner.x, corner.y);
     ctx.closePath();
-    ctx.fillStyle = pair[(x + y) % 2];
+    const tileShade = ctx.createLinearGradient(corners[1].x, corners[1].y, corners[3].x, corners[3].y);
+    tileShade.addColorStop(0, pair[(x + y) % 2]);
+    tileShade.addColorStop(1, pair[(x + y + 1) % 2]);
+    ctx.fillStyle = tileShade;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(70,110,52,.35)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(58,96,44,.42)';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
     drawTileBevel(ctx, corners);
     if (subject && Math.abs(subject.x - x) + Math.abs(subject.y - y) <= subject.range && state.mode === 'sentence') {
@@ -53,6 +59,7 @@ export function drawBoard(ctx, state) {
   for (const unit of sorted) drawUnitPlinth(ctx, unit, state);
   for (const unit of sorted) { drawUnit(ctx, unit, state); drawUnitCelShade(ctx, unit); }
   drawFx(ctx, state);
+  drawGroundVignette(ctx);
   ctx.restore();
 }
 function drawGround(ctx) {
@@ -125,20 +132,21 @@ function drawGround(ctx) {
   }
 }
 function drawBoardShadow(ctx) {
-  const rim = 22;
-  const topY = BOARD.topY - 4;
-  const bottomY = BOARD.bottomY + 30;
-  const shadow = ctx.createLinearGradient(0, topY, 0, bottomY);
-  shadow.addColorStop(0, 'rgba(45,74,35,.16)');
-  shadow.addColorStop(1, 'rgba(35,63,28,.38)');
-  ctx.fillStyle = shadow;
-  ctx.beginPath();
-  ctx.moveTo(BOARD.centerX - BOARD.topHalfWidth - rim, topY);
-  ctx.lineTo(BOARD.centerX + BOARD.topHalfWidth + rim, topY);
-  ctx.lineTo(BOARD.centerX + BOARD.bottomHalfWidth + rim + 10, bottomY);
-  ctx.lineTo(BOARD.centerX - BOARD.bottomHalfWidth - rim + 10, bottomY);
-  ctx.closePath();
-  ctx.fill();
+  // The sun sits top right, so the board throws a long soft shadow
+  // down and to the left across the soil.
+  const rim = 26;
+  const topY = BOARD.topY - 2;
+  const bottomY = BOARD.bottomY + 44;
+  for (const [spread, alpha] of [[30, 0.14], [18, 0.18], [8, 0.22]]) {
+    ctx.fillStyle = `rgba(34,62,28,${alpha})`;
+    ctx.beginPath();
+    ctx.moveTo(BOARD.centerX - BOARD.topHalfWidth - rim - spread, topY + spread * 0.4);
+    ctx.lineTo(BOARD.centerX + BOARD.topHalfWidth + rim - spread * 0.4, topY + spread * 0.4);
+    ctx.lineTo(BOARD.centerX + BOARD.bottomHalfWidth + rim - spread * 0.7, bottomY);
+    ctx.lineTo(BOARD.centerX - BOARD.bottomHalfWidth - rim - spread, bottomY);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 function drawBoardBase(ctx) {
   const rim = 14;
@@ -185,17 +193,34 @@ function drawBoardRivets(ctx) {
   }
 }
 function drawBoardCoordinates(ctx) {
-  ctx.fillStyle = 'rgba(91,52,19,.72)';
-  ctx.font = '800 11px system-ui, sans-serif';
+  // Coordinates engraved on the wooden rim: letters along the top,
+  // numbers down the left, pale against the dark wood.
+  ctx.font = '900 11.5px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let column = 0; column < COLS; column++) {
     const top = boardPoint(column + 0.5, 0);
-    ctx.fillText(String.fromCharCode(65 + column), top.x, BOARD.topY - 6);
+    ctx.fillStyle = 'rgba(52,32,14,.75)';
+    ctx.fillText(String.fromCharCode(65 + column), top.x, BOARD.topY - 7.5);
+    ctx.fillStyle = '#ffe9b8';
+    ctx.fillText(String.fromCharCode(65 + column), top.x, BOARD.topY - 9);
   }
   for (let row = 0; row < ROWS; row++) {
     const left = boardPoint(0, row + 0.5);
-    ctx.fillText(String(row + 1), left.x - 7, left.y);
+    const right = boardPoint(COLS, row + 0.5);
+    ctx.fillStyle = 'rgba(52,32,14,.75)';
+    ctx.fillText(String(row + 1), left.x - 8, left.y + 1.5);
+    ctx.fillText(String(row + 1), right.x + 8, right.y + 1.5);
+    ctx.fillStyle = '#ffe9b8';
+    ctx.fillText(String(row + 1), left.x - 8, left.y);
+    ctx.fillText(String(row + 1), right.x + 8, right.y);
+  }
+  for (let column = 0; column < COLS; column++) {
+    const bottom = boardPoint(column + 0.5, ROWS);
+    ctx.fillStyle = 'rgba(52,32,14,.75)';
+    ctx.fillText(String.fromCharCode(65 + column), bottom.x, BOARD.bottomY + 10.5);
+    ctx.fillStyle = '#ffe9b8';
+    ctx.fillText(String.fromCharCode(65 + column), bottom.x, BOARD.bottomY + 9);
   }
 }
 function drawTree(ctx, x, y) {

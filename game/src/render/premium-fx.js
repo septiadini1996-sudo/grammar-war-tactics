@@ -16,7 +16,9 @@ export function drawSunlight(ctx) {
   ctx.fillRect(0, 430, 1024, 210);
 }
 export function drawPremiumRim(ctx) {
-  const rim = 15;
+  // Thick wooden rim: sunlit top edge, shaded lower edge, plank seams,
+  // a double gold inlay and brass corner studs. One sun, top right.
+  const rim = 17;
   const corners = [
     boardPoint(0, 0), boardPoint(8, 0), boardPoint(8, 6), boardPoint(0, 6),
   ];
@@ -26,41 +28,99 @@ export function drawPremiumRim(ctx) {
     { x: corners[2].x + rim, y: corners[2].y + rim },
     { x: corners[3].x - rim, y: corners[3].y + rim },
   ];
-  const wood = ctx.createLinearGradient(0, BOARD.topY - rim, 0, BOARD.bottomY + rim);
-  wood.addColorStop(0, '#a9744f');
-  wood.addColorStop(0.5, '#8a5a34');
-  wood.addColorStop(1, '#6f4428');
+  const trace = (points) => {
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
+    ctx.closePath();
+  };
+  // Board thickness: a dark wooden face dropping to the soil.
+  ctx.fillStyle = '#4e2f16';
   ctx.beginPath();
-  ctx.moveTo(outer[0].x, outer[0].y);
-  for (const corner of outer.slice(1)) ctx.lineTo(corner.x, corner.y);
+  ctx.moveTo(outer[3].x, outer[3].y);
+  ctx.lineTo(outer[2].x, outer[2].y);
+  ctx.lineTo(outer[2].x - 6, outer[2].y + 20);
+  ctx.lineTo(outer[3].x - 6, outer[3].y + 20);
   ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,214,140,.28)';
+  ctx.fillRect(outer[3].x - 6, outer[3].y + 17, outer[2].x - outer[3].x, 3);
+  const wood = ctx.createLinearGradient(outer[1].x, outer[1].y, outer[3].x, outer[3].y);
+  wood.addColorStop(0, '#c08a52');
+  wood.addColorStop(0.38, '#9a683c');
+  wood.addColorStop(0.72, '#7c4f2a');
+  wood.addColorStop(1, '#5f3a1e');
+  trace(outer);
   ctx.strokeStyle = wood;
-  ctx.lineWidth = 13;
+  ctx.lineWidth = 17;
+  ctx.lineJoin = 'round';
   ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(corners[0].x, corners[0].y);
-  for (const corner of corners.slice(1)) ctx.lineTo(corner.x, corner.y);
-  ctx.closePath();
-  ctx.strokeStyle = 'rgba(255,214,120,.85)';
-  ctx.lineWidth = 2.5;
+  trace(outer);
+  ctx.strokeStyle = 'rgba(46,28,12,.65)';
+  ctx.lineWidth = 2.4;
   ctx.stroke();
-  for (const corner of outer) {
-    ctx.fillStyle = '#5b3413';
-    ctx.beginPath(); ctx.arc(corner.x, corner.y, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffd678';
-    ctx.beginPath(); ctx.arc(corner.x - 2, corner.y - 2, 3, 0, Math.PI * 2); ctx.fill();
+  // Wood grain running along every rim side.
+  ctx.lineWidth = 1.4;
+  for (let grain = 0; grain < 26; grain++) {
+    const t = grain / 25;
+    const topX = outer[0].x + (outer[1].x - outer[0].x) * t;
+    const bottomX = outer[3].x + (outer[2].x - outer[3].x) * t;
+    ctx.strokeStyle = grain % 2 ? 'rgba(62,38,16,.34)' : 'rgba(255,220,160,.30)';
+    ctx.beginPath();
+    ctx.moveTo(topX, outer[0].y - 5 + (grain % 3) * 4);
+    ctx.lineTo(topX + 12, outer[0].y - 5 + (grain % 3) * 4);
+    ctx.moveTo(bottomX, outer[3].y - 4 + (grain % 3) * 4);
+    ctx.lineTo(bottomX + 14, outer[3].y - 4 + (grain % 3) * 4);
+    ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(70,42,18,.35)';
-  ctx.lineWidth = 1.6;
+  // Plank seams where the rim boards join.
+  ctx.strokeStyle = 'rgba(52,32,14,.55)';
+  ctx.lineWidth = 2;
   for (let i = 1; i < 8; i++) {
     const top = boardPoint(i, 0);
     const bottom = boardPoint(i, 6);
     ctx.beginPath();
-    ctx.moveTo(top.x, top.y - rim + 2);
-    ctx.lineTo(top.x, top.y - 2);
-    ctx.moveTo(bottom.x, bottom.y + 2);
-    ctx.lineTo(bottom.x, bottom.y + rim - 2);
+    ctx.moveTo(top.x, top.y - rim + 1);
+    ctx.lineTo(top.x, top.y - 1);
+    ctx.moveTo(bottom.x, bottom.y + 1);
+    ctx.lineTo(bottom.x, bottom.y + rim - 1);
     ctx.stroke();
+  }
+  for (let row = 1; row < 6; row++) {
+    const left = boardPoint(0, row);
+    const right = boardPoint(8, row);
+    ctx.beginPath();
+    ctx.moveTo(left.x - rim + 1, left.y);
+    ctx.lineTo(left.x - 1, left.y);
+    ctx.moveTo(right.x + 1, right.y);
+    ctx.lineTo(right.x + rim - 1, right.y);
+    ctx.stroke();
+  }
+  // Double gold inlay just inside the playing field.
+  trace(corners);
+  ctx.strokeStyle = 'rgba(255,214,120,.95)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  const inset = corners.map((corner, i) => ({
+    x: corner.x + (i === 0 || i === 3 ? 5 : -5),
+    y: corner.y + (i < 2 ? 5 : -5),
+  }));
+  trace(inset);
+  ctx.strokeStyle = 'rgba(255,240,190,.55)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  for (const corner of outer) {
+    const stud = ctx.createRadialGradient(corner.x - 3, corner.y - 3, 1, corner.x, corner.y, 10);
+    stud.addColorStop(0, '#ffe9a8');
+    stud.addColorStop(0.55, '#c9973f');
+    stud.addColorStop(1, '#6f4a16');
+    ctx.fillStyle = stud;
+    ctx.beginPath(); ctx.arc(corner.x, corner.y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(52,32,14,.7)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,252,230,.9)';
+    ctx.beginPath(); ctx.arc(corner.x - 3, corner.y - 3, 2.6, 0, Math.PI * 2); ctx.fill();
   }
 }
 function seeded(x, y, salt) {
