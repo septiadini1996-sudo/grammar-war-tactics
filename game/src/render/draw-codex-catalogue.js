@@ -55,18 +55,21 @@ function drawSentences(ctx) {
   });
 }
 function drawMaps(ctx) {
-  // Pictured atlas: 24 thumbnails, six regions of four.
   MAPS.forEach((map, i) => {
     const x = 96 + (i % 4) * 211;
-    const y = 206 + Math.floor(i / 4) * 57;
+    const y = 205 + Math.floor(i / 4) * 57.5;
     const region = regionFor(i);
-    chip(ctx, x, y, 200, 52, '#fffdf6', region.color);
-    drawMapThumbnail(ctx, map, i, x + 5, y + 5, 76, 42);
-    const label = `${i + 1}. ${map.name}`;
-    text(ctx, label, x + 87, y + 13, label.length > 20 ? 9.5 : label.length > 17 ? 10.5 : 11.5, '#2d2418', 'left', 900);
-    text(ctx, `${region.name}`, x + 87, y + 26, 9.5, region.color, 'left', 900);
-    text(ctx, `${map.terrain} · ${map.foe} foes`, x + 87, y + 38, 9.5, '#5b7a3a', 'left', 800);
-    text(ctx, map.lesson, x + 87, y + 49, map.lesson.length > 26 ? 6.8 : map.lesson.length > 22 ? 7.4 : 8, '#7a5a35', 'left', 700);
+    ctx.save(); ctx.shadowColor = 'rgba(90,60,20,.28)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+    chip(ctx, x, y, 200, 53, region.tint, region.color); ctx.restore();
+    ctx.fillStyle = region.color; roundRect(ctx, x, y, 6, 53, 3); ctx.fill();
+    drawMapThumbnail(ctx, map, i, x + 9, y + 4, 84, 45);
+    const tx = x + 99, label = map.name;
+    text(ctx, label, tx, y + 12, label.length > 17 ? 9.3 : label.length > 14 ? 10.3 : 11.3, '#2d2418', 'left', 900);
+    text(ctx, region.name, tx, y + 24, 9.3, region.color, 'left', 900);
+    chip(ctx, tx, y + 29, 44, 13, '#5b7a3a', '#44602a');
+    text(ctx, `${map.foe} foes`, tx + 22, y + 35.5, 8.6, '#ffffff', 'center', 900);
+    text(ctx, map.terrain, tx + 49, y + 35.5, 9, '#5b4632', 'left', 800);
+    text(ctx, map.lesson, tx, y + 49, map.lesson.length > 24 ? 6.1 : map.lesson.length > 20 ? 6.8 : 7.6, '#7a5a35', 'left', 700);
   });
 }
 function drawPunctuation(ctx) {
