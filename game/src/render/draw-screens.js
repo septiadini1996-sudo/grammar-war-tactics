@@ -1,0 +1,137 @@
+import { panel, text, button, roundRect } from './draw-helpers.js';
+import { drawBoard } from './draw-isometric-board.js';
+import { planSentence } from '../engine/sentence-plan.js';
+import { WORDS } from '../data/catalogue-all-words.js';
+import { VERBS } from '../data/catalogue-all-verbs.js';
+import { SENTENCES } from '../data/catalogue-all-sentences.js';
+import { MAPS } from '../data/catalogue-all-maps.js';
+import { PUNCTUATION } from '../data/catalogue-all-punctuation.js';
+import { ADJECTIVES, ADJECTIVE_ORDER } from '../data/adjectives-order.js';
+import { LESSON_SVO } from '../lessons/lesson-subject-verb-object.js';
+import { LESSON_ADJECTIVE } from '../lessons/lesson-adjective-order.js';
+import { LESSON_PUNCTUATION } from '../lessons/lesson-punctuation.js';
+import { LESSON_VOCABULARY } from '../lessons/lesson-vocabulary.js';
+import { LESSON_SCORE } from '../lessons/lesson-sentence-score.js';
+import { LESSON_FORECAST } from '../lessons/lesson-forecast.js';
+
+export const UI = { buttons: [] };
+function addButton(ctx, id, x, y, w, h, label, active, color) {
+  UI.buttons.push({ id, x, y, w, h });
+  button(ctx, x, y, w, h, label, active, color);
+}
+export function draw(ctx, state) {
+  UI.buttons = [];
+  drawBoard(ctx, state);
+  drawTop(ctx, state);
+  if (state.screen === 'menu') return drawMenu(ctx, state);
+  if (state.screen === 'codex') return drawCodex(ctx, state);
+  if (state.screen === 'ledger') return drawLedger(ctx, state);
+  drawBattle(ctx, state);
+}
+function drawTop(ctx, state) {
+  panel(ctx, 18, 14, 300, 62);
+  text(ctx, 'GRAMMAR WAR', 36, 38, 28, '#5b3413', 'left', 900);
+  text(ctx, 'Learn English by tactics', 36, 62, 14, '#7a5a35', 'left', 700);
+  panel(ctx, 706, 14, 300, 62);
+  text(ctx, `Map ${state.mapIndex + 1}/24 · Turn ${state.turn}`, 856, 38, 19, '#2d2418', 'center', 900);
+  text(ctx, `Ink ${state.ink} · Sentence score ${state.score}`, 856, 62, 15, '#7a5a35', 'center', 800);
+}
+function drawMenu(ctx, state) {
+  panel(ctx, 262, 132, 500, 360, 'rgba(255,248,231,.96)');
+  text(ctx, 'Words are units.', 512, 182, 38, '#5b3413', 'center', 900);
+  text(ctx, 'Word order decides the action.', 512, 222, 22, '#3867d6', 'center', 900);
+  text(ctx, 'Knight burns Bridge.  ≠  Bridge burns Knight.', 512, 262, 21, '#c0392b', 'center', 900);
+  text(ctx, '72 words · 36 verbs · 48 sentences', 512, 304, 20, '#2d2418', 'center', 800);
+  text(ctx, '24 maps · 18 punctuation relics', 512, 334, 20, '#2d2418', 'center', 800);
+  text(ctx, 'Subject + Verb + Object. Clear English hits harder.', 512, 372, 17, '#7a5a35', 'center', 700);
+  addButton(ctx, 'start', 382, 402, 260, 52, 'START BATTLE', true, '#20bf6b');
+  addButton(ctx, 'codex', 382, 462, 120, 38, 'CODEX', false);
+  addButton(ctx, 'sound', 522, 462, 120, 38, state.sound ? 'SOUND ON' : 'SOUND OFF', false);
+}
+function drawBattle(ctx, state) {
+  const plan = planSentence(state);
+  drawRoster(ctx, state);
+  panel(ctx, 224, 82, 468, 86, 'rgba(255,248,231,.97)');
+  text(ctx, 'PLAN · Subject + Verb + Object', 458, 104, 15, '#3867d6', 'center', 900);
+  const sentence = plan ? plan.sentence : 'Choose subject, verb, object';
+  text(ctx, sentence, 458, 132, sentence.length > 34 ? 18 : 24, '#2d2418', 'center', 900);
+  const detail = plan ? `Score ${plan.score}/100 · ${plan.inRange ? 'Damage ' + plan.damage : 'OUT OF RANGE'} · ${plan.ordered ? 'Adjective order clear' : 'Adjective order wrong'}` : '';
+  text(ctx, detail, 458, 156, 14, plan && plan.ordered ? '#218c74' : '#c0392b', 'center', 800);
+  panel(ctx, 18, 468, 988, 154, 'rgba(255,248,231,.97)');
+  text(ctx, 'VERB', 42, 492, 14, '#7a5a35', 'left', 900);
+  const verbStart = Math.max(0, VERBS.indexOf(state.verb) - 2);
+  VERBS.slice(verbStart, verbStart + 6).forEach((verb, i) => {
+    addButton(ctx, 'verb:' + verb.verb, 42 + i * 104, 510, 96, 38, verb.verb, verb === state.verb, '#3867d6');
+  });
+  addButton(ctx, 'verb-next', 666, 510, 72, 38, 'MORE', false);
+  text(ctx, 'ADJECTIVES · ' + ADJECTIVE_ORDER, 42, 566, 13, '#7a5a35', 'left', 900);
+  ADJECTIVES.slice(0, 6).forEach((adj, i) => {
+    const active = state.adjectives.includes(adj);
+    addButton(ctx, 'adj:' + adj.word, 42 + i * 104, 584, 96, 32, adj.word, active, '#8854d0');
+  });
+  PUNCTUATION.slice(0, 6).forEach((punct, i) => {
+    addButton(ctx, 'punct:' + punct.mark, 760 + (i % 3) * 76, 486 + Math.floor(i / 3) * 44, 68, 36, punct.mark, punct === state.punctuation, '#e67e22');
+  });
+  addButton(ctx, 'move', 760, 584, 104, 36, state.mode === 'move' ? 'MOVING' : 'MOVE', state.mode === 'move', '#20bf6b');
+  addButton(ctx, 'commit', 876, 584, 112, 36, 'COMMIT', true, '#eb3b5a');
+  text(ctx, state.message, 512, 448, 15, '#3a2d1d', 'center', 800);
+  if (state.forecast) {
+    panel(ctx, 706, 82, 300, 62, 'rgba(47,53,66,.92)');
+    text(ctx, 'FORECAST', 856, 100, 13, '#ffd32a', 'center', 900);
+    text(ctx, state.forecast.sentence, 856, 124, 18, '#fff', 'center', 900);
+  }
+}
+function drawRoster(ctx, state) {
+  panel(ctx, 18, 86, 190, 300, 'rgba(255,248,231,.94)');
+  text(ctx, 'TURN ORDER', 38, 108, 15, '#7a5a35', 'left', 900);
+  state.units.filter((u) => u.alive).slice(0, 8).forEach((unit, i) => {
+    const y = 136 + i * 30;
+    const active = unit.id === state.subjectId || unit.id === state.objectId;
+    if (active) { roundRect(ctx, 30, y - 13, 166, 26, 10); ctx.fillStyle = unit.team === 'hero' ? '#ffeaa7' : '#fab1a0'; ctx.fill(); }
+    ctx.fillStyle = unit.color; ctx.beginPath(); ctx.arc(48, y, 9, 0, Math.PI * 2); ctx.fill();
+    text(ctx, unit.word, 64, y, 15, '#2d2418', 'left', 800);
+    text(ctx, `${unit.hp}/${unit.maxHp}`, 188, y, 13, '#7a5a35', 'right', 800);
+  });
+  addButton(ctx, 'codex', 38, 390, 70, 32, 'CODEX', false);
+  addButton(ctx, 'ledger', 116, 390, 70, 32, 'LEDGER', false);
+}
+function drawLedger(ctx, state) {
+  panel(ctx, 132, 96, 760, 452, 'rgba(255,248,231,.98)');
+  text(ctx, state.winner === 'hero' ? 'MAP WON · CLEAR ENGLISH' : state.winner === 'foe' ? 'MAP LOST · READ THE ORDER' : 'SENTENCE LEDGER', 512, 138, 32, '#5b3413', 'center', 900);
+  text(ctx, `${state.map.name} · ${state.map.lesson}`, 512, 172, 18, '#3867d6', 'center', 800);
+  const rows = state.ledger.length ? state.ledger.slice(0, 7) : [
+    { sentence: 'Knight burns Bridge.', score: 92, damage: 12, note: 'Clear order' },
+    { sentence: 'Bridge burns Knight.', score: 88, damage: 10, note: 'Reversed danger' },
+    { sentence: 'Teacher heals Child.', score: 95, damage: 0, note: 'Vocabulary learned' },
+  ];
+  rows.forEach((row, i) => {
+    const y = 214 + i * 38;
+    text(ctx, row.sentence, 190, y, 19, '#2d2418', 'left', 800);
+    text(ctx, `Score ${row.score}`, 650, y, 16, '#218c74', 'left', 900);
+    text(ctx, row.note, 760, y, 14, '#7a5a35', 'left', 700);
+  });
+  panel(ctx, 190, 420, 644, 52, '#eaf7d8');
+  text(ctx, 'LESSON · Subject acts, object receives. Adjective order: opinion → size → age → color.', 512, 446, 15, '#3867d6', 'center', 900);
+  text(ctx, `Total sentence score ${state.score} · Ink ${state.ink} · Sentences ${state.sentencesDone}`, 512, 492, 18, '#2d2418', 'center', 900);
+  addButton(ctx, 'next-map', 352, 516, 150, 40, 'NEXT MAP', true, '#20bf6b');
+  addButton(ctx, 'battle', 522, 516, 150, 40, 'BATTLE', false);
+}
+function drawCodex(ctx, state) {
+  panel(ctx, 72, 88, 880, 478, 'rgba(255,248,231,.98)');
+  text(ctx, 'GRAMMAR CODEX · LEARN BY PLAYING', 512, 122, 30, '#5b3413', 'center', 900);
+  text(ctx, '72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics', 512, 152, 18, '#3867d6', 'center', 900);
+  const lessons = [LESSON_SVO, LESSON_ADJECTIVE, LESSON_PUNCTUATION, LESSON_VOCABULARY, LESSON_SCORE, LESSON_FORECAST];
+  lessons.forEach((lesson, i) => {
+    const x = 104 + (i % 3) * 282;
+    const y = 184 + Math.floor(i / 3) * 118;
+    panel(ctx, x, y, 262, 102, '#fffdf6');
+    text(ctx, lesson.title, x + 16, y + 22, 16, '#5b3413', 'left', 900);
+    text(ctx, lesson.example, x + 16, y + 48, 14, '#218c74', 'left', 800);
+    text(ctx, lesson.reversed, x + 16, y + 68, 13, '#c0392b', 'left', 700);
+    text(ctx, lesson.note, x + 16, y + 88, 12, '#7a5a35', 'left', 700);
+  });
+  text(ctx, 'Words: ' + WORDS.slice(0, 12).map((w) => w.word).join(' · '), 512, 448, 15, '#2d2418', 'center', 800);
+  text(ctx, 'Verbs: ' + VERBS.slice(0, 12).map((v) => v.verb).join(' · '), 512, 474, 15, '#2d2418', 'center', 800);
+  text(ctx, SENTENCES[0] + '  ' + SENTENCES[1] + '  ' + MAPS[0].name, 512, 500, 15, '#7a5a35', 'center', 800);
+  addButton(ctx, 'battle', 432, 522, 160, 38, 'BACK TO BATTLE', true, '#20bf6b');
+}
