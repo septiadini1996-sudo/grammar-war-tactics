@@ -15,8 +15,8 @@ export function createState(mapIndex = 0) {
   const units = [];
   const heroPos = [[4, 1], [1, 2], [2, 3], [0, 3], [1, 5]];
   HEROES.forEach((name, i) => units.push(makeUnit(wordByName(name), 'hero', heroPos[i][0], heroPos[i][1])));
-  const foePos = [[6, 0], [7, 2], [5, 3], [7, 4], [5, 5], [7, 5]];
-  const foeCount = Math.min(6, map.foe);
+  const foePos = [[6, 0], [7, 2], [5, 3], [7, 4], [5, 5], [7, 5], [6, 1], [7, 3], [6, 4]];
+  const foeCount = Math.min(foePos.length, map.foe);
   for (let i = 0; i < foeCount; i++) {
     const name = FOES[(i + mapIndex * 2) % FOES.length];
     units.push(makeUnit(wordByName(name), 'foe', foePos[i][0], foePos[i][1]));
@@ -28,7 +28,8 @@ export function createState(mapIndex = 0) {
     verb: VERBS[0], punctuation: PUNCTUATION[1],
     adjectives: [ADJECTIVES[0], ADJECTIVES[2], ADJECTIVES[6]],
     ownedPunctuation: ['.', '!', '?', ','],
-    mode: 'sentence', voice: 'active',
+    mode: 'sentence', voice: 'active', movedThisTurn: false,
+    adjectivePage: 0, punctuationPage: 0,
     message: 'The sentence is the weapon: word order decides who burns, so grammar is tactics.',
     sound: true, codexPage: 0, forecast: null, winner: null,
   };

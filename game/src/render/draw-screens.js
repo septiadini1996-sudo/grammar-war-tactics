@@ -78,17 +78,21 @@ function drawBattle(ctx, state) {
   });
   addButton(ctx, 'verb-next', 666, 530, 72, 32, 'MORE', false);
   text(ctx, `ADJECTIVES · ${ADJECTIVE_ORDER}`, 42, 576, 13, '#7a5a35', 'left', 900);
-  ADJECTIVES.slice(0, 6).forEach((adjective, index) => {
+  const adjectiveStart = (state.adjectivePage || 0) * 6;
+  ADJECTIVES.slice(adjectiveStart, adjectiveStart + 6).forEach((adjective, index) => {
     const adjectiveX = 42 + index * 104;
     const selected = state.adjectives.includes(adjective);
     addButton(ctx, `adj:${adjective.word}`, adjectiveX, 586, 96, 28, adjective.word, selected, '#8854d0');
   });
-  PUNCTUATION.slice(0, 6).forEach((punctuation, index) => {
+  addButton(ctx, 'adj-next', 666, 586, 72, 28, 'MORE', false);
+  const punctuationStart = (state.punctuationPage || 0) * 6;
+  PUNCTUATION.slice(punctuationStart, punctuationStart + 6).forEach((punctuation, index) => {
     const punctuationX = 760 + (index % 3) * 76;
-    const punctuationY = 502 + Math.floor(index / 3) * 38;
+    const punctuationY = 502 + Math.floor(index / 3) * 32;
     const selected = punctuation === state.punctuation;
-    addButton(ctx, `punct:${punctuation.mark}`, punctuationX, punctuationY, 68, 30, punctuation.mark, selected, '#e67e22');
+    addButton(ctx, `punct:${punctuation.mark}`, punctuationX, punctuationY, 68, 28, punctuation.mark, selected, '#e67e22');
   });
+  addButton(ctx, 'punct-next', 836, 566, 68, 16, 'MORE', false);
   const moveLabel = state.mode === 'move' ? 'MOVING' : 'MOVE';
   addButton(ctx, 'move', 760, 586, 104, 28, moveLabel, state.mode === 'move', '#20bf6b');
   addButton(ctx, 'commit', 875, 586, 113, 28, 'COMMIT', true, '#eb3b5a');
@@ -99,20 +103,27 @@ function drawBattle(ctx, state) {
   if (state.forecast) {
     panel(ctx, 706, 87, 300, 64, 'rgba(47,53,66,.92)');
     text(ctx, 'FORECAST', 856, 105, 13, '#ffd32a', 'center', 900);
-    text(ctx, state.forecast.sentence, 856, 129, 18, '#fff', 'center', 900);
+    text(ctx, `${state.forecast.sentence} -${state.forecast.damage}`, 856, 129, 18, '#fff', 'center', 900);
   }
 }
 function drawRoster(ctx, state) {
   panel(ctx, 18, 86, 190, 300, 'rgba(255,248,231,.94)');
   text(ctx, 'TURN ORDER', 38, 108, 15, '#7a5a35', 'left', 900);
-  state.units.filter((u) => u.alive).slice(0, 8).forEach((unit, i) => {
-    const y = 136 + i * 30;
+  const roster = state.units.filter((u) => u.alive);
+  const rowHeight = Math.min(30, Math.floor(238 / Math.max(1, roster.length)));
+  roster.forEach((unit, i) => {
+    const y = 132 + i * rowHeight;
     const active = unit.id === state.subjectId || unit.id === state.objectId;
-    if (active) { roundRect(ctx, 30, y - 13, 166, 26, 10); ctx.fillStyle = unit.team === 'hero' ? '#ffeaa7' : '#fab1a0'; ctx.fill(); }
-    ctx.fillStyle = unit.color; ctx.beginPath(); ctx.arc(48, y, 9, 0, Math.PI * 2); ctx.fill();
-    text(ctx, unit.word, 64, y, 15, '#2d2418', 'left', 800);
-    text(ctx, `${unit.hp}/${unit.maxHp}`, 188, y, 13, '#7a5a35', 'right', 800);
+    if (active) { roundRect(ctx, 30, y - 11, 166, 22, 9); ctx.fillStyle = unit.team === 'hero' ? '#ffeaa7' : '#fab1a0'; ctx.fill(); }
+    ctx.fillStyle = unit.color; ctx.beginPath(); ctx.arc(48, y, 8, 0, Math.PI * 2); ctx.fill();
+    text(ctx, unit.word, 64, y, rowHeight < 24 ? 13 : 15, '#2d2418', 'left', 800);
+    text(ctx, `${unit.hp}/${unit.maxHp}`, 188, y, 12, '#7a5a35', 'right', 800);
   });
+  const selected = state.units.find((u) => u.id === state.subjectId);
+  if (selected) {
+    const label = `${selected.word} · Move ${selected.move} · Range ${selected.range}`;
+    text(ctx, label, 113, 378, 13, '#5b3413', 'center', 900);
+  }
   addButton(ctx, 'codex', 38, 390, 70, 32, 'CODEX', false);
   addButton(ctx, 'ledger', 116, 390, 70, 32, 'LEDGER', false);
 }

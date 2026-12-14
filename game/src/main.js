@@ -80,7 +80,16 @@ function handleButton(id) {
   else if (id === 'move') state.mode = state.mode === 'move' ? 'sentence' : 'move';
   else if (id.startsWith('voice:')) state.voice = id.slice(6);
   else if (id === 'commit') executeSentence(state);
-  else if (id === 'next-map') state = createState((state.mapIndex + 1) % 24), state.screen = 'battle';
+  else if (id === 'next-map') {
+    const carried = {
+      ink: state.ink + 12, score: state.score, ledger: state.ledger,
+      sentencesDone: state.sentencesDone, sound: state.sound,
+    };
+    state = createState((state.mapIndex + 1) % 24);
+    Object.assign(state, carried);
+    state.screen = 'battle';
+  } else if (id === 'adj-next') state.adjectivePage = (state.adjectivePage + 1) % 2;
+  else if (id === 'punct-next') state.punctuationPage = (state.punctuationPage + 1) % 3;
   else if (id === 'verb-next') {
     const index = VERBS.indexOf(state.verb);
     state.verb = VERBS[(index + 6) % VERBS.length];
@@ -102,7 +111,9 @@ canvas.addEventListener('pointerdown', (event) => {
     return Math.abs(p.x - q.x) < 42 && Math.abs(p.y - (q.y - 30)) < 58;
   });
   if (unit) {
-    if (unit.team === 'hero') state.subjectId = unit.id;
+    const helpful = ['heal', 'shield', 'boost'].includes(state.verb.effect);
+    if (unit.team === 'hero' && helpful && unit.id !== state.subjectId) state.objectId = unit.id;
+    else if (unit.team === 'hero') state.subjectId = unit.id;
     else state.objectId = unit.id;
     state.message = `${unit.word}: ${unit.meaning}. HP ${unit.hp}/${unit.maxHp}, move ${unit.move}, range ${unit.range}.`;
     playTone(state.sound, 600);

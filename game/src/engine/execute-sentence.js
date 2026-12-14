@@ -18,14 +18,30 @@ export function executeSentence(state) {
   if (!plan || state.winner) return plan;
   const subject = state.units.find((u) => u.id === plan.actorId);
   const object = state.units.find((u) => u.id === plan.targetId);
-  if (!plan.inRange) {
-    state.message = `Out of range: ${plan.distance} tiles, range ${subject.range}. Move first.`;
+  if (!plan.validTarget) {
+    state.message = plan.beneficial
+      ? 'Choose a hero as the object for a helpful verb.'
+      : 'Choose a foe as the object for a harmful verb.';
     return plan;
   }
+  if (!plan.inRange) {
+    state.message = `Out of range: ${plan.distance} tiles, range ${plan.actorRange}. Move first.`;
+    return plan;
+  }
+  if (state.ink < plan.inkCost) {
+    state.message = `Not enough ink: need ${plan.inkCost}, have ${state.ink}. Use a full stop.`;
+    return plan;
+  }
+  state.ink -= plan.inkCost;
   let dealt = 0;
   if (plan.damage > 0) dealt = hurt(object, plan.damage);
   if (plan.heal > 0) object.hp = Math.min(object.maxHp, object.hp + plan.heal);
-  if (plan.shield > 0) object.shield += plan.shield;
+  if (plan.shield > 0) {
+    const guarded = plan.voice === 'passive' || plan.voice === 'negation'
+      ? state.units.find((u) => u.id === state.subjectId)
+      : object;
+    if (guarded) guarded.shield += plan.shield;
+  }
   if (plan.slow > 0) object.slow += plan.slow;
   if (plan.boost > 0) object.boost += plan.boost;
   if (plan.push > 0 && inside(object.x + 1, object.y)) object.x += 1;
@@ -47,12 +63,13 @@ export function executeSentence(state) {
 export function enemyTurn(state) {
   const forecast = enemyForecast(state);
   if (!forecast) return;
-  const { foe, target, verb } = forecast;
-  const damage = Math.max(1, foe.power + verb.power - 4);
+  const { foe, target } = forecast;
+  const damage = forecast.damage;
   const dealt = hurt(target, damage);
   state.ledger.unshift({ sentence: forecast.sentence, score: 55, damage: dealt, note: 'Enemy sentence' });
   state.message += ` Enemy: ${forecast.sentence} ${target.word} takes ${dealt}.`;
   state.turn += 1;
+  state.movedThisTurn = false;
   for (const unit of state.units) {
     unit.acted = false;
     if (unit.slow > 0) unit.slow -= 1;
@@ -69,12 +86,14 @@ export function checkWinner(state) {
 }
 export function moveSubject(state, x, y) {
   const subject = state.units.find((u) => u.id === state.subjectId);
-  if (!subject || subject.team !== 'hero') return false;
+  if (!subject || subject.team !== 'hero' || state.movedThisTurn) return false;
   const dist = Math.abs(subject.x - x) + Math.abs(subject.y - y);
   const occupied = state.units.some((u) => u.alive && u.x === x && u.y === y);
   if (dist === 0 || dist > subject.move || occupied) return false;
   subject.x = x;
   subject.y = y;
+  state.movedThisTurn = true;
+  state.mode = 'sentence';
   state.message = `${subject.word} moves ${dist} tile${dist === 1 ? '' : 's'}. Now build the sentence.`;
   return true;
 }

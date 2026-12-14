@@ -65,10 +65,22 @@ export function planSentence(state) {
     result.damage = Math.ceil(result.damage / 2);
     result.structure += ' · Question reveals forecast';
   }
+  const actor = state.units.find((u) => u.id === result.actorId);
+  const target = state.units.find((u) => u.id === result.targetId);
+  if (actor && subject && result.damage > 0) result.damage += actor.power - subject.power;
+  if (verb.effect === 'heal' || verb.effect === 'shield' || verb.effect === 'boost') {
+    result.beneficial = true;
+    result.validTarget = !!target && target.team === 'hero';
+  } else {
+    result.beneficial = false;
+    result.validTarget = !!target && target.team === 'foe';
+  }
+  result.inkCost = punctuation.cost + adjectives.length * 2;
   result.damage = Math.max(0, Math.min(20, result.damage));
   result.score = Math.max(0, Math.min(100, Math.round(result.score / 1.7)));
   result.ordered = ordered;
-  result.inRange = ctx.distance <= subject.range;
+  result.inRange = !!actor && ctx.distance <= actor.range;
+  result.actorRange = actor ? actor.range : 0;
   result.distance = ctx.distance;
   return result;
 }

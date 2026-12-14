@@ -53,5 +53,20 @@ export function runSelftest() {
   const picked = tileAt(clicked.x, clicked.y);
   check('trapezoid tile picking', picked && picked.x === 5 && picked.y === 4);
   check('lessons in maps', MAPS.every((m) => m.lesson.length > 5));
+  const healState = createState(0);
+  healState.verb = VERBS.find((v) => v.verb === 'heals');
+  check('helpful verb rejects foe object', planSentence(healState).validTarget === false);
+  healState.objectId = healState.units[1].id;
+  check('helpful verb accepts hero object', planSentence(healState).validTarget === true);
+  const moveState = createState(0);
+  check('move only once each turn', moveSubject(moveState, 3, 0) && !moveSubject(moveState, 3, 3));
+  const inkState = createState(0);
+  inkState.ink = 0;
+  const inkBefore = inkState.ledger.length;
+  executeSentence(inkState);
+  check('ink cost can block commit', inkState.ledger.length === inkBefore);
+  check('forecast verb is hostile', ['damage', 'slow', 'push', 'pull'].includes(state.forecast.verb.effect));
+  check('late map spawns every foe', createState(23).units.filter((u) => u.team === 'foe').length === 9);
+  check('terrain changes by map', JSON.stringify(createState(0).tiles) !== JSON.stringify(createState(7).tiles));
   return checks;
 }
