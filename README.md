@@ -25,6 +25,13 @@ Play offline from `game/index.html` through any static server. No network reques
   the full catalogue, PLAY or CONTINUE, CODEX, LEDGER, HOW TO PLAY
   with the grammar lesson, and the sound toggle. The game boots into
   the gameplay cover; the menu opens from the MENU button on it.
+- A visual-extreme finish lives in
+  `game/src/render/visual-extreme.js`: golden-hour light from one sun
+  in the upper right, raking light bands and dust motes, contour soil
+  with clover patches and foreground flecks, brass corner studs and a
+  lit gold trace on the trapezoid rim, panel corner jewellery and a
+  cinematic vignette. Figures, mechanics, catalogue and numbers are
+  untouched; the cover stays slim.
 
 ## What changed in the slim-side board and ground pass
 

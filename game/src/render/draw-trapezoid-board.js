@@ -3,6 +3,7 @@ import { tileKind } from '../engine/terrain-for-map.js';
 import { drawSunlight, drawPremiumRim, drawTileDetail, drawUnitPlinth, drawUnitCelShade, drawFx } from './premium-fx.js';
 import { drawSoilBands, drawGrassField, drawStonesAndBlooms, drawSunRays, drawTileBevel, drawSelectionAura, drawMowStripes, drawDirtPaths, drawForegroundTufts, drawGroundVignette } from './extreme-ground.js';
 import { shakeOffset } from '../engine/fx-events.js';
+import { drawGoldenAtmosphere, drawGroundRichness, drawBoardJewels, drawCinematicFinish } from './visual-extreme.js';
 
 const COLORS = {
   meadow: ['#a8dc7e', '#8fca63'], forest: ['#67bd6e', '#4da55a'],
@@ -13,6 +14,7 @@ export function drawBoard(ctx, state) {
   ctx.save();
   ctx.translate(shake.x, shake.y);
   drawGround(ctx);
+  drawGroundRichness(ctx);
   drawMowStripes(ctx);
   drawSoilBands(ctx);
   drawDirtPaths(ctx);
@@ -20,6 +22,7 @@ export function drawBoard(ctx, state) {
   drawStonesAndBlooms(ctx);
   drawForegroundTufts(ctx);
   drawSunlight(ctx);
+  drawGoldenAtmosphere(ctx);
   drawSunRays(ctx);
   drawBoardShadow(ctx);
   drawBoardBase(ctx);
@@ -54,11 +57,13 @@ export function drawBoard(ctx, state) {
     if (kind === 'river') drawRipple(ctx, p.x, p.y);
   }
   drawPremiumRim(ctx);
+  drawBoardJewels(ctx);
   drawBoardCoordinates(ctx);
   const sorted = state.units.filter((u) => u.alive).slice().sort((a, b) => a.y - b.y || a.x - b.x);
   for (const unit of sorted) drawUnitPlinth(ctx, unit, state);
   for (const unit of sorted) { drawUnit(ctx, unit, state); drawUnitCelShade(ctx, unit); }
   drawFx(ctx, state);
+  drawCinematicFinish(ctx);
   drawGroundVignette(ctx);
   ctx.restore();
 }

@@ -13,6 +13,7 @@ import { LESSON_FORECAST } from '../lessons/lesson-forecast.js';
 import { drawCataloguePage } from './draw-codex-catalogue.js';
 import { drawVictoryBanner } from './premium-fx.js';
 import { drawMainMenu } from './draw-main-menu.js';
+import { drawPanelJewels } from './visual-extreme.js';
 
 export const UI = { buttons: [] };
 function addButton(ctx, id, x, y, w, h, label, active, color) {
@@ -27,6 +28,7 @@ export function draw(ctx, state) {
   if (state.screen === 'codex') return drawCodex(ctx, state);
   if (state.screen === 'ledger') return drawLedger(ctx, state);
   drawBattle(ctx, state);
+  drawPanelJewels(ctx);
   drawVictoryBanner(ctx, state);
 }
 export const COVER_LAYOUT = {

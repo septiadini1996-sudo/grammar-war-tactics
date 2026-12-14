@@ -10,6 +10,7 @@ import { ADJECTIVES } from '../data/adjectives-order.js';
 import { boardPoint, tileAt, tileCenter } from './board-geometry.js';
 import { COVER_LAYOUT } from '../render/draw-screens.js';
 import { MAIN_MENU_ITEMS } from '../render/draw-main-menu.js';
+import { VISUAL_EXTREME } from '../render/visual-extreme.js';
 
 export function runSelftest() {
   const checks = [];
@@ -87,5 +88,7 @@ export function runSelftest() {
   check('forecast lives inside plan banner', COVER_LAYOUT.forecastInPlan === true);
   check('main menu is complete', ['PLAY', 'CODEX', 'LEDGER', 'HOW TO PLAY', 'SOUND']
     .every((item) => MAIN_MENU_ITEMS.includes(item)));
+  check('visual extreme leaves figures untouched', VISUAL_EXTREME.figuresTouched === false
+    && VISUAL_EXTREME.oneSun === 'upper-right' && VISUAL_EXTREME.coverStaysSlim === true);
   return checks;
 }
