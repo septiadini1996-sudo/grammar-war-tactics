@@ -46,7 +46,7 @@ function drawTop(ctx, state) {
   text(ctx, 'GRAMMAR WAR', 28, 25, 19, '#5b3413', 'left', 900);
   const stats = CATALOGUE_LINE
     + `  |  Map ${state.mapIndex + 1}/24 · Turn ${state.turn} · Ink ${state.ink} · Score ${state.score}`;
-  text(ctx, stats, 994, 25, 11, '#3867d6', 'right', 900);
+  text(ctx, stats, 994, 25, 10.5, '#3867d6', 'right', 900);
 }
 // The battle frame, top-slim: one thin strip, one dominant PLAN banner
 // carrying the enemy forecast as a small pill, one command strip. The

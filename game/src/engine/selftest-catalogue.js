@@ -13,6 +13,8 @@ import { MAIN_MENU_ITEMS } from '../render/draw-main-menu.js';
 import { VISUAL_EXTREME } from '../render/visual-extreme.js';
 import { CODEX_PAGES, cataloguePageCounts } from '../render/draw-codex-catalogue.js';
 import { CATALOGUE_LINE } from '../data/catalogue-line.js';
+import { REGIONS, regionFor } from '../data/map-regions.js';
+import { MAP_THUMBNAILS } from '../render/draw-map-thumbnails.js';
 
 export function runSelftest() {
   const checks = [];
@@ -98,6 +100,10 @@ export function runSelftest() {
   check('codex seven catalogue pages', CODEX_PAGES.length === 7
     && cataloguePageCounts().join() === '72,36,48,24,18,24,94');
   check('catalogue line counts every category', CATALOGUE_LINE.includes('24 adjectives')
-    && CATALOGUE_LINE.includes('94 grammar rules') && CATALOGUE_LINE.includes('6 lessons'));
+    && CATALOGUE_LINE.includes('94 grammar rules') && CATALOGUE_LINE.includes('6 lessons')
+    && CATALOGUE_LINE.includes('6 regions'));
+  check('six regions of four pictured maps', REGIONS.length === 6
+    && MAPS.every((map, i) => regionFor(i) === REGIONS[Math.floor(i / 4)])
+    && MAP_THUMBNAILS.pictured === 24 && MAP_THUMBNAILS.realTerrain === true);
   return checks;
 }

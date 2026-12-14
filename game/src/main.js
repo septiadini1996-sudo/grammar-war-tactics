@@ -36,7 +36,7 @@ function stageShot(name) {
   state.sentencesDone = 4;
   if (name === 'menu') state.screen = 'menu';
   if (name === 'ledger') state.screen = 'ledger';
-  if (name === 'codex') state.screen = 'codex';
+  if (name === 'codex') { state.screen = 'codex'; state.codexPage = 3; }
   if (name === 'cover') {
     state.screen = 'battle';
     const knight = state.units[0];

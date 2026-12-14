@@ -1,4 +1,4 @@
-# GRAMMAR WAR - learn English by tactics: 72 words, 36 verbs, 48 sentences, 24 maps, 18 punctuation relics, 24 adjectives, 94 grammar rules, 6 lessons
+# GRAMMAR WAR - learn English by tactics: 72 words, 36 verbs, 48 sentences, 24 maps, 6 regions, 18 punctuation relics, 24 adjectives, 94 grammar rules, 6 lessons
 
 **The sentence is the weapon: word order decides who burns, so grammar is tactics.**
 
@@ -14,11 +14,13 @@ Play offline from `game/index.html` through any static server. No network reques
 
 ## Catalogue
 
-72 words · 36 verbs · 48 sentences · 24 maps · 18 punctuation relics ·
-24 adjectives (four in each English order slot: opinion, size, age,
-color, material, purpose) · 94 named grammar rules scoring every
-sentence · 6 grammar lessons. The codex shows all seven catalogue
-pages in full; cover, menu and codex print the same counted line.
+72 words · 36 verbs · 48 sentences · 24 maps in 6 regions ·
+18 punctuation relics · 24 adjectives (four in each English order
+slot: opinion, size, age, color, material, purpose) · 94 named
+grammar rules scoring every sentence · 6 grammar lessons. The codex
+shows all seven catalogue pages in full, the MAPS page as a pictured
+atlas of 24 terrain thumbnails; cover, menu and codex print the
+same counted line.
 
 ## Presentation
 

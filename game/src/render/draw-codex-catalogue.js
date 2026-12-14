@@ -7,6 +7,8 @@ import { PUNCTUATION } from '../data/catalogue-all-punctuation.js';
 import { ADJECTIVES } from '../data/adjectives-order.js';
 import { SENTENCE_RULES } from '../systems/all-sentence-rules.js';
 import { EXTRA_RULES } from '../systems/all-extra-rules.js';
+import { drawMapThumbnail } from './draw-map-thumbnails.js';
+import { regionFor } from '../data/map-regions.js';
 
 export const GRAMMAR_RULES = [...SENTENCE_RULES, ...EXTRA_RULES];
 
@@ -53,12 +55,18 @@ function drawSentences(ctx) {
   });
 }
 function drawMaps(ctx) {
+  // Pictured atlas: 24 thumbnails, six regions of four.
   MAPS.forEach((map, i) => {
     const x = 96 + (i % 4) * 211;
-    const y = 412 + Math.floor(i / 4) * 24.5;
-    chip(ctx, x, y - 11, 200, 22, '#eaf7d8', '#b7d977');
-    text(ctx, `${i + 1}. ${map.name}`, x + 10, y - 4, 12.5, '#2d2418', 'left', 900);
-    text(ctx, `${map.terrain} · ${map.foe} foes`, x + 10, y + 7, 10, '#5b7a3a', 'left', 800);
+    const y = 206 + Math.floor(i / 4) * 57;
+    const region = regionFor(i);
+    chip(ctx, x, y, 200, 52, '#fffdf6', region.color);
+    drawMapThumbnail(ctx, map, i, x + 5, y + 5, 76, 42);
+    const label = `${i + 1}. ${map.name}`;
+    text(ctx, label, x + 87, y + 13, label.length > 20 ? 9.5 : label.length > 17 ? 10.5 : 11.5, '#2d2418', 'left', 900);
+    text(ctx, `${region.name}`, x + 87, y + 26, 9.5, region.color, 'left', 900);
+    text(ctx, `${map.terrain} · ${map.foe} foes`, x + 87, y + 38, 9.5, '#5b7a3a', 'left', 800);
+    text(ctx, map.lesson, x + 87, y + 49, map.lesson.length > 26 ? 6.8 : map.lesson.length > 22 ? 7.4 : 8, '#7a5a35', 'left', 700);
   });
 }
 function drawPunctuation(ctx) {
@@ -98,10 +106,12 @@ const PAINTERS = {
 };
 export function drawCataloguePage(ctx, state, addButton) {
   const page = Math.abs(state.codexPage || 0) % CODEX_PAGES.length;
-  panel(ctx, 84, 356, 856, 202, '#fffdf6');
+  // MAPS atlas takes the full panel; other pages keep lesson cards.
+  const atlas = CODEX_PAGES[page].id === 'maps';
+  panel(ctx, 84, atlas ? 152 : 356, 856, atlas ? 406 : 202, '#fffdf6');
   CODEX_PAGES.forEach((entry, i) => {
     const x = 96 + i * 119;
-    addButton(ctx, `codex-page:${i}`, x, 366, 112, 28, entry.label, i === page, '#3867d6');
+    addButton(ctx, `codex-page:${i}`, x, atlas ? 162 : 366, 112, 28, entry.label, i === page, '#3867d6');
   });
   PAINTERS[CODEX_PAGES[page].id](ctx);
   return page;
